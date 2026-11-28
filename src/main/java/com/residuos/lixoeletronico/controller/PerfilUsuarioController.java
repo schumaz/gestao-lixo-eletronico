@@ -15,6 +15,7 @@ import com.residuos.lixoeletronico.config.UserSession;
 import com.residuos.lixoeletronico.dto.usuario.ItemHistoricoDTO;
 import com.residuos.lixoeletronico.model.Endereco;
 import com.residuos.lixoeletronico.model.Usuario;
+import com.residuos.lixoeletronico.model.enums.StatusLote;
 import com.residuos.lixoeletronico.service.LoteResiduoService;
 import com.residuos.lixoeletronico.service.UsuarioService;
 
@@ -206,7 +207,7 @@ public class PerfilUsuarioController {
                 "-fx-border-radius: 8;"
         );
 
-        HBox topo = new HBox(10);
+        HBox topo = new HBox(8);
         topo.setAlignment(Pos.CENTER_LEFT);
 
         Label lblMaterial = new Label(item.material());
@@ -215,17 +216,19 @@ public class PerfilUsuarioController {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
+        Label lblStatus = criarBadgeStatus(item.status());
+
         Label lblPeso = new Label(String.format(Locale.US, "%.2f kg", item.pesoKg()));
         lblPeso.setStyle(
-                "-fx-background-color: #dcfce7; " +
-                "-fx-text-fill: #166534; " +
+                "-fx-background-color: #f3f4f6; " +
+                "-fx-text-fill: #1f2937; " +
                 "-fx-font-weight: bold; " +
                 "-fx-font-size: 11px; " +
                 "-fx-padding: 3 8; " +
                 "-fx-background-radius: 12;"
         );
 
-        topo.getChildren().addAll(lblMaterial, spacer, lblPeso);
+        topo.getChildren().addAll(lblMaterial, spacer, lblStatus, lblPeso);
 
         HBox rodape = new HBox(10);
         rodape.setAlignment(Pos.CENTER_LEFT);
@@ -244,5 +247,50 @@ public class PerfilUsuarioController {
 
         card.getChildren().addAll(topo, rodape);
         return card;
+    }
+
+    private Label criarBadgeStatus(StatusLote status) {
+        Label badge = new Label(formatarStatus(status));
+        badge.setStyle(obterEstiloBadgeStatus(status));
+        badge.getStyleClass().addAll("status-badge", obterClasseEstiloStatus(status));
+        return badge;
+    }
+
+    public static String formatarStatus(StatusLote status) {
+        if (status == null) {
+            return "Status não informado";
+        }
+        return switch (status) {
+            case EM_ESTOQUE -> "Em Estoque";
+            case EM_PROCESSAMENTO -> "Em Processamento";
+            case DESTINADO -> "Destinado";
+        };
+    }
+
+    public static String obterEstiloBadgeStatus(StatusLote status) {
+        String cores;
+        if (status == null) {
+            cores = "-fx-background-color: #f3f4f6; -fx-text-fill: #4b5563; -fx-border-color: #e5e7eb;";
+        } else {
+            cores = switch (status) {
+                case EM_ESTOQUE -> "-fx-background-color: #fef3c7; -fx-text-fill: #92400e; -fx-border-color: #fde68a;";
+                case EM_PROCESSAMENTO -> "-fx-background-color: #dbeafe; -fx-text-fill: #1e40af; -fx-border-color: #bfdbfe;";
+                case DESTINADO -> "-fx-background-color: #dcfce7; -fx-text-fill: #166534; -fx-border-color: #bbf7d0;";
+            };
+        }
+        return cores +
+                " -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 3 9; " +
+                "-fx-background-radius: 12; -fx-border-radius: 12;";
+    }
+
+    private static String obterClasseEstiloStatus(StatusLote status) {
+        if (status == null) {
+            return "status-indefinido";
+        }
+        return switch (status) {
+            case EM_ESTOQUE -> "status-em-estoque";
+            case EM_PROCESSAMENTO -> "status-em-processamento";
+            case DESTINADO -> "status-destinado";
+        };
     }
 }
