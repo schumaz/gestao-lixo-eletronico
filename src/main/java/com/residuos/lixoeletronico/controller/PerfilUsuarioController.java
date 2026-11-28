@@ -1,7 +1,10 @@
 package com.residuos.lixoeletronico.controller;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -10,22 +13,28 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.residuos.lixoeletronico.config.UserSession;
 import com.residuos.lixoeletronico.dto.usuario.ItemHistoricoDTO;
 import com.residuos.lixoeletronico.model.Endereco;
 import com.residuos.lixoeletronico.model.Usuario;
+import com.residuos.lixoeletronico.model.enums.CategoriaMaterial;
 import com.residuos.lixoeletronico.model.enums.StatusLote;
 import com.residuos.lixoeletronico.service.LoteResiduoService;
 import com.residuos.lixoeletronico.service.UsuarioService;
 
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -45,6 +54,12 @@ public class PerfilUsuarioController {
     @FXML private Label lblUltimoDeposito;
     @FXML private Label lblMaterialMaisDescartado;
     @FXML private Label lblTotalKg;
+    @FXML private ComboBox<CategoriaMaterial> cbFiltroCategoria;
+    @FXML private DatePicker dpDataInicio;
+    @FXML private DatePicker dpDataFim;
+    @FXML private Button btnFiltrarHistorico;
+    @FXML private Button btnLimparFiltros;
+    @FXML private Label lblMensagemFiltro;
     @FXML private VBox containerHistorico;
     @FXML private Button btnSair;
 
@@ -54,6 +69,7 @@ public class PerfilUsuarioController {
     private final LoteResiduoService loteResiduoService;
     private final UserSession userSession;
     private final ApplicationContext applicationContext;
+    private Long usuarioIdAtual;
     private static final Logger LOGGER  = LoggerFactory.getLogger(PerfilUsuarioController.class);
 
     @Autowired
@@ -78,6 +94,34 @@ public class PerfilUsuarioController {
 
     @FXML
     public void initialize() {
+        configurarFiltrosHistorico();
+    }
+
+    private void configurarFiltrosHistorico() {
+        if (cbFiltroCategoria != null) {
+            List<CategoriaMaterial> opcoes = new ArrayList<>();
+            opcoes.add(null);
+            opcoes.addAll(Arrays.asList(CategoriaMaterial.values()));
+            cbFiltroCategoria.setItems(FXCollections.observableArrayList(opcoes));
+            cbFiltroCategoria.setCellFactory(listView -> criarCelulaCategoriaFiltro());
+            cbFiltroCategoria.setButtonCell(criarCelulaCategoriaFiltro());
+            cbFiltroCategoria.setValue(null);
+        }
+        limparMensagemFiltro();
+    }
+
+    private ListCell<CategoriaMaterial> criarCelulaCategoriaFiltro() {
+        return new ListCell<>() {
+            @Override
+            protected void updateItem(CategoriaMaterial item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText("Todas as categorias");
+                } else {
+                    setText(RegistroRecepcaoController.formatarCategoria(item));
+                }
+            }
+        };
     }
 
     @FXML
@@ -106,6 +150,8 @@ public class PerfilUsuarioController {
     }
 
     public void carregarPerfil(Long usuarioId) {
+        this.usuarioIdAtual = usuarioId;
+        limparCamposFiltro();
         Usuario usuario = usuarioService.buscarPorId(usuarioId);
         List<ItemHistoricoDTO> historico = loteResiduoService.listarHistoricoPorUsuario(usuarioId);
 
@@ -132,6 +178,85 @@ public class PerfilUsuarioController {
                 totalKg,
                 historico
         );
+    }
+
+    @FXML
+    public void handleFiltrarHistorico() {
+        Long usuarioId = resolverUsuarioId();
+        if (usuarioId == null) {
+            exibirMensagemFiltro("Nenhum usuário autenticado para filtrar o histórico.");
+            return;
+        }
+
+        CategoriaMaterial categoria = cbFiltroCategoria != null ? cbFiltroCategoria.getValue() : null;
+        LocalDate dataInicio = dpDataInicio != null ? dpDataInicio.getValue() : null;
+        LocalDate dataFim = dpDataFim != null ? dpDataFim.getValue() : null;
+
+        if (dataInicio != null && dataFim != null && dataInicio.isAfter(dataFim)) {
+            exibirMensagemFiltro("A data inicial não pode ser posterior à data final.");
+            return;
+        }
+
+        limparMensagemFiltro();
+        boolean possuiFiltros = categoria != null || dataInicio != null || dataFim != null;
+
+        try {
+            List<ItemHistoricoDTO> historico = possuiFiltros
+                    ? loteResiduoService.listarHistoricoPorUsuario(usuarioId, categoria, dataInicio, dataFim)
+                    : loteResiduoService.listarHistoricoPorUsuario(usuarioId);
+            renderizarHistorico(historico, possuiFiltros);
+        } catch (ResponseStatusException ex) {
+            exibirMensagemFiltro(ex.getReason() != null ? ex.getReason() : "Erro ao filtrar histórico.");
+        }
+    }
+
+    @FXML
+    public void handleLimparFiltros() {
+        limparCamposFiltro();
+        Long usuarioId = resolverUsuarioId();
+        if (usuarioId != null) {
+            List<ItemHistoricoDTO> historico = loteResiduoService.listarHistoricoPorUsuario(usuarioId);
+            renderizarHistorico(historico, false);
+        }
+    }
+
+    private Long resolverUsuarioId() {
+        if (usuarioIdAtual != null) {
+            return usuarioIdAtual;
+        }
+        if (userSession != null && userSession.getUsuarioLogado() != null) {
+            return userSession.getUsuarioLogado().id();
+        }
+        return null;
+    }
+
+    private void limparCamposFiltro() {
+        if (cbFiltroCategoria != null) {
+            cbFiltroCategoria.setValue(null);
+        }
+        if (dpDataInicio != null) {
+            dpDataInicio.setValue(null);
+        }
+        if (dpDataFim != null) {
+            dpDataFim.setValue(null);
+        }
+        limparMensagemFiltro();
+    }
+
+    private void exibirMensagemFiltro(String mensagem) {
+        if (lblMensagemFiltro != null) {
+            lblMensagemFiltro.setText(mensagem);
+            lblMensagemFiltro.setVisible(true);
+            lblMensagemFiltro.setManaged(true);
+        }
+    }
+
+    private void limparMensagemFiltro() {
+        if (lblMensagemFiltro != null) {
+            lblMensagemFiltro.setText("");
+            lblMensagemFiltro.setVisible(false);
+            lblMensagemFiltro.setManaged(false);
+        }
     }
 
     private String formatarEndereco(Endereco end) {
@@ -183,10 +308,18 @@ public class PerfilUsuarioController {
     }
 
     private void renderizarHistorico(List<ItemHistoricoDTO> historico) {
+        renderizarHistorico(historico, false);
+    }
+
+    private void renderizarHistorico(List<ItemHistoricoDTO> historico, boolean filtrado) {
         containerHistorico.getChildren().clear();
 
         if (historico == null || historico.isEmpty()) {
-            Label lblVazio = new Label("Nenhum descarte registrado no histórico.");
+            Label lblVazio = new Label(
+                    filtrado
+                            ? "Nenhum descarte encontrado para os filtros selecionados."
+                            : "Nenhum descarte registrado no histórico."
+            );
             lblVazio.setStyle("-fx-text-fill: #6b7280; -fx-font-size: 13px;");
             containerHistorico.getChildren().add(lblVazio);
             return;

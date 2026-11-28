@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 import com.residuos.lixoeletronico.config.UserSession;
 import com.residuos.lixoeletronico.dto.usuario.ItemHistoricoDTO;
 import com.residuos.lixoeletronico.model.Usuario;
+import com.residuos.lixoeletronico.model.enums.CategoriaMaterial;
 import com.residuos.lixoeletronico.model.enums.StatusLote;
 import com.residuos.lixoeletronico.service.LoteResiduoService;
 import com.residuos.lixoeletronico.service.UsuarioService;
@@ -18,6 +19,8 @@ import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.VBox;
@@ -186,6 +189,162 @@ class PerfilUsuarioControllerTest {
             ),
             PerfilUsuarioController.obterEstiloBadgeStatus(StatusLote.DESTINADO)
         );
+    }
+
+    @Test
+    @DisplayName(
+        "Deve filtrar histórico por categoria e período, validar datas e limpar filtros preservando estatísticas"
+    )
+    @SuppressWarnings("unchecked")
+    void deveFiltrarHistoricoPorCategoriaEPeriodoELimparFiltros()
+        throws Exception {
+        UsuarioService usuarioService = mock(UsuarioService.class);
+        LoteResiduoService loteResiduoService = mock(LoteResiduoService.class);
+        UserSession userSession = new UserSession();
+        ApplicationContext appContext = mock(ApplicationContext.class);
+
+        Usuario usuario = new Usuario();
+        usuario.setId(1L);
+        usuario.setNome("Lucas Mendes");
+        usuario.setEmail("lucas@email.com");
+
+        LocalDate inicio = LocalDate.now().minusDays(7);
+        LocalDate fim = LocalDate.now();
+
+        ItemHistoricoDTO item1 = new ItemHistoricoDTO(
+            "INFORMATICA",
+            5.0,
+            "CODEL Reciclagem",
+            fim,
+            StatusLote.EM_ESTOQUE
+        );
+        ItemHistoricoDTO item2 = new ItemHistoricoDTO(
+            "PILHAS_BATERIAS",
+            2.0,
+            "EcoPonto",
+            inicio.minusDays(10),
+            StatusLote.DESTINADO
+        );
+        List<ItemHistoricoDTO> completo = List.of(item1, item2);
+        List<ItemHistoricoDTO> filtrado = List.of(item1);
+
+        when(usuarioService.buscarPorId(1L)).thenReturn(usuario);
+        when(loteResiduoService.listarHistoricoPorUsuario(1L)).thenReturn(
+            completo
+        );
+        when(
+            loteResiduoService.listarHistoricoPorUsuario(
+                1L,
+                CategoriaMaterial.INFORMATICA,
+                inicio,
+                fim
+            )
+        ).thenReturn(filtrado);
+        when(
+            loteResiduoService.listarHistoricoPorUsuario(
+                1L,
+                CategoriaMaterial.LAMPADAS,
+                null,
+                null
+            )
+        ).thenReturn(List.of());
+        when(loteResiduoService.calcularTotalKg(completo)).thenReturn(7.0);
+        when(loteResiduoService.obterMaterialMaisDescartado(completo))
+            .thenReturn("INFORMATICA");
+
+        PerfilUsuarioController controller = new PerfilUsuarioController(
+            usuarioService,
+            loteResiduoService,
+            userSession,
+            appContext
+        );
+
+        Parent root = executarNoJavaFx(() -> {
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/fxml/PerfilUsuario.fxml")
+            );
+            loader.setControllerFactory(clazz -> controller);
+            return loader.load();
+        });
+
+        executarNoJavaFx(() -> {
+            controller.carregarPerfil(1L);
+
+            Node content = ((ScrollPane) root).getContent();
+            ComboBox<CategoriaMaterial> cbFiltroCategoria =
+                (ComboBox<CategoriaMaterial>) content.lookup(
+                    "#cbFiltroCategoria"
+                );
+            DatePicker dpDataInicio = (DatePicker) content.lookup(
+                "#dpDataInicio"
+            );
+            DatePicker dpDataFim = (DatePicker) content.lookup("#dpDataFim");
+            Label lblMensagemFiltro = (Label) content.lookup(
+                "#lblMensagemFiltro"
+            );
+            Label lblTotalKg = (Label) content.lookup("#lblTotalKg");
+            VBox containerHistorico = (VBox) content.lookup(
+                "#containerHistorico"
+            );
+
+            assertEquals(
+                CategoriaMaterial.values().length + 1,
+                cbFiltroCategoria.getItems().size()
+            );
+            assertNull(cbFiltroCategoria.getValue());
+            assertEquals(2, containerHistorico.getChildren().size());
+            assertEquals("7.0 kg", lblTotalKg.getText());
+
+            // 1. Período inválido (dataInicio > dataFim) exibe erro sem chamar service
+            dpDataInicio.setValue(fim);
+            dpDataFim.setValue(inicio);
+            controller.handleFiltrarHistorico();
+
+            assertTrue(lblMensagemFiltro.isVisible());
+            assertEquals(
+                "A data inicial não pode ser posterior à data final.",
+                lblMensagemFiltro.getText()
+            );
+
+            // 2. Filtro válido por categoria e período
+            cbFiltroCategoria.setValue(CategoriaMaterial.INFORMATICA);
+            dpDataInicio.setValue(inicio);
+            dpDataFim.setValue(fim);
+            controller.handleFiltrarHistorico();
+
+            assertFalse(lblMensagemFiltro.isVisible());
+            assertEquals(1, containerHistorico.getChildren().size());
+            assertEquals("7.0 kg", lblTotalKg.getText());
+
+            // 3. Filtro sem resultados exibe mensagem de estado vazio filtrado
+            cbFiltroCategoria.setValue(CategoriaMaterial.LAMPADAS);
+            dpDataInicio.setValue(null);
+            dpDataFim.setValue(null);
+            controller.handleFiltrarHistorico();
+
+            assertEquals(1, containerHistorico.getChildren().size());
+            Label lblVazio = (Label) containerHistorico.getChildren().get(0);
+            assertEquals(
+                "Nenhum descarte encontrado para os filtros selecionados.",
+                lblVazio.getText()
+            );
+
+            // 4. Limpar filtros restaura lista completa
+            controller.handleLimparFiltros();
+            assertNull(cbFiltroCategoria.getValue());
+            assertNull(dpDataInicio.getValue());
+            assertNull(dpDataFim.getValue());
+            assertEquals(2, containerHistorico.getChildren().size());
+            return null;
+        });
+
+        verify(loteResiduoService, times(1)).listarHistoricoPorUsuario(
+            1L,
+            CategoriaMaterial.INFORMATICA,
+            inicio,
+            fim
+        );
+        verify(loteResiduoService, times(2)).listarHistoricoPorUsuario(1L);
     }
 
     private static final class AssertionsHelper {
