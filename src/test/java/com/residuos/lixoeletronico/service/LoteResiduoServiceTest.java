@@ -236,6 +236,60 @@ class LoteResiduoServiceTest {
         verifyNoInteractions(loteResiduoRepository);
     }
 
+    @Test
+    @DisplayName("Deve lançar 409 Conflict se o lote estiver com status atual nulo")
+    void deveLancarConflictQuandoStatusAtualDoLoteForNulo() {
+        LoteResiduo lote = criarLote(10L, 1L, null);
+        when(empresaRepository.existsById(1L)).thenReturn(true);
+        when(loteResiduoRepository.findByIdAndEmpresaId(10L, 1L)).thenReturn(Optional.of(lote));
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> service.atualizarStatus(1L, 10L, StatusLote.EM_PROCESSAMENTO)
+        );
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        verify(loteResiduoRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Deve lançar 404 Not Found ao atualizar status sem empresaId para lote inexistente")
+    void deveLancarNotFoundQuandoLoteNaoExisteSemEmpresaId() {
+        when(loteResiduoRepository.findById(888L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> service.atualizarStatus(888L, StatusLote.EM_PROCESSAMENTO)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        verify(loteResiduoRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Deve listar lotes em estoque delegando com StatusLote.EM_ESTOQUE")
+    @SuppressWarnings("unchecked")
+    void deveListarLotesEmEstoque() {
+        LoteResiduo lote = criarLote(21L, 1L, StatusLote.EM_ESTOQUE);
+        when(empresaRepository.existsById(1L)).thenReturn(true);
+        when(loteResiduoRepository.findAll(any(Specification.class), any(Sort.class)))
+                .thenReturn(List.of(lote));
+
+        List<LoteResiduoResponse> resultado = service.listarLotesEmEstoque(
+                1L,
+                CategoriaMaterial.INFORMATICA,
+                UrgenciaDescarte.MEDIA
+        );
+
+        assertEquals(1, resultado.size());
+        assertEquals(21L, resultado.get(0).id());
+        assertEquals(StatusLote.EM_ESTOQUE, resultado.get(0).status());
+        verify(loteResiduoRepository, times(1)).findAll(
+                any(Specification.class),
+                eq(Sort.by(Sort.Order.desc("dataRecepcao"), Sort.Order.desc("id")))
+        );
+    }
+
     private LoteResiduo criarLote(Long loteId, Long empresaId, StatusLote status) {
         Empresa empresa = new Empresa(empresaId, "CODEL Reciclagem", "codel123", "contato@codel.com");
         LoteResiduo lote = new LoteResiduo(
