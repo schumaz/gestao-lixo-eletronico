@@ -8,6 +8,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -243,5 +244,36 @@ class UsuarioServiceTest {
         assertEquals(1, perfil.historico().size());
         assertEquals(StatusLote.DESTINADO, perfil.historico().get(0).status());
         assertEquals(3.5, perfil.totalKgDescartado());
+    }
+
+    @Test
+    @DisplayName("Deve lançar 404 Not Found ao listar histórico de usuário inexistente")
+    void deveLancar404AoListarHistoricoDeUsuarioInexistente() {
+        when(usuarioRepository.findById(99L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> usuarioService.listarHistorico(99L, CategoriaMaterial.INFORMATICA, null, null)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        verifyNoInteractions(loteResiduoService);
+    }
+
+    @Test
+    @DisplayName("Deve retornar histórico vazio quando LoteResiduoService não estiver configurado")
+    void deveRetornarHistoricoVazioSemLoteResiduoService() {
+        UsuarioService serviceSemLote = new UsuarioService(usuarioRepository, empresaRepository);
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuarioMock));
+
+        List<ItemHistoricoDTO> resultado = serviceSemLote.listarHistorico(
+                1L,
+                CategoriaMaterial.INFORMATICA,
+                LocalDate.now().minusDays(5),
+                LocalDate.now()
+        );
+
+        assertNotNull(resultado);
+        assertTrue(resultado.isEmpty());
     }
 }

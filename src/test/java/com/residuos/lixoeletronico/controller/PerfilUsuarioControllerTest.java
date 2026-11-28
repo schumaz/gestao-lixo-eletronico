@@ -347,6 +347,125 @@ class PerfilUsuarioControllerTest {
         verify(loteResiduoService, times(2)).listarHistoricoPorUsuario(1L);
     }
 
+    @Test
+    @DisplayName(
+        "Deve filtrar histórico com data única, preservar badge de status nos cards filtrados e resolver usuário pela sessão"
+    )
+    @SuppressWarnings("unchecked")
+    void deveFiltrarComDataUnicaResolverSessaoEExibirErroDoService()
+        throws Exception {
+        UsuarioService usuarioService = mock(UsuarioService.class);
+        LoteResiduoService loteResiduoService = mock(LoteResiduoService.class);
+        UserSession userSession = new UserSession();
+        userSession.setUsuarioLogado(
+            new com.residuos.lixoeletronico.dto.usuario.UsuarioResponse(
+                7L,
+                "Lucas Sessão",
+                "lucas.sessao@email.com",
+                null,
+                null,
+                null
+            )
+        );
+        ApplicationContext appContext = mock(ApplicationContext.class);
+
+        LocalDate inicio = LocalDate.now().minusDays(3);
+        ItemHistoricoDTO itemProcessando = new ItemHistoricoDTO(
+            "CELULARES_TABLETS",
+            0.8,
+            "EcoPonto",
+            LocalDate.now(),
+            StatusLote.EM_PROCESSAMENTO
+        );
+
+        when(
+            loteResiduoService.listarHistoricoPorUsuario(
+                7L,
+                null,
+                inicio,
+                null
+            )
+        ).thenReturn(List.of(itemProcessando));
+
+        when(
+            loteResiduoService.listarHistoricoPorUsuario(
+                7L,
+                CategoriaMaterial.OUTROS,
+                null,
+                null
+            )
+        ).thenThrow(
+            new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST,
+                "Erro simulado na consulta"
+            )
+        );
+
+        PerfilUsuarioController controller = new PerfilUsuarioController(
+            usuarioService,
+            loteResiduoService,
+            userSession,
+            appContext
+        );
+
+        Parent root = executarNoJavaFx(() -> {
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/fxml/PerfilUsuario.fxml")
+            );
+            loader.setControllerFactory(clazz -> controller);
+            return loader.load();
+        });
+
+        executarNoJavaFx(() -> {
+            Node content = ((ScrollPane) root).getContent();
+            ComboBox<CategoriaMaterial> cbFiltroCategoria =
+                (ComboBox<CategoriaMaterial>) content.lookup(
+                    "#cbFiltroCategoria"
+                );
+            DatePicker dpDataInicio = (DatePicker) content.lookup(
+                "#dpDataInicio"
+            );
+            Label lblMensagemFiltro = (Label) content.lookup(
+                "#lblMensagemFiltro"
+            );
+            VBox containerHistorico = (VBox) content.lookup(
+                "#containerHistorico"
+            );
+
+            // Filtro apenas por data inicial usando usuário da UserSession
+            dpDataInicio.setValue(inicio);
+            controller.handleFiltrarHistorico();
+
+            assertFalse(lblMensagemFiltro.isVisible());
+            assertEquals(1, containerHistorico.getChildren().size());
+            Label badge = (Label) containerHistorico
+                .getChildren()
+                .get(0)
+                .lookup(".status-badge");
+            assertNotNull(badge);
+            assertEquals("Em Processamento", badge.getText());
+
+            // Erro vindo do service deve aparecer na barra de filtro
+            dpDataInicio.setValue(null);
+            cbFiltroCategoria.setValue(CategoriaMaterial.OUTROS);
+            controller.handleFiltrarHistorico();
+
+            assertTrue(lblMensagemFiltro.isVisible());
+            assertEquals(
+                "Erro simulado na consulta",
+                lblMensagemFiltro.getText()
+            );
+            return null;
+        });
+
+        verify(loteResiduoService, times(1)).listarHistoricoPorUsuario(
+            7L,
+            null,
+            inicio,
+            null
+        );
+    }
+
     private static final class AssertionsHelper {
         private static void assertNotNullBadge(Node badge) {
             assertNotNull(badge);

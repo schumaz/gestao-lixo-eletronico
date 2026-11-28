@@ -214,4 +214,45 @@ class UsuarioControllerTest {
         verify(usuarioService, times(1))
                 .buscarPerfilCompletoPorId(1L, CategoriaMaterial.PILHAS_BATERIAS, inicio, fim);
     }
+
+    @Test
+    @DisplayName("GET /api/usuarios/{id}/historico - Deve consultar sem filtros e repassar 404/400 do serviço")
+    void deveConsultarHistoricoSemFiltrosERepassarErros() throws Exception {
+        ItemHistoricoDTO item = new ItemHistoricoDTO(
+                "CABOS_CARREGADORES",
+                2.0,
+                "EcoPonto",
+                LocalDate.of(2026, 11, 22),
+                StatusLote.DESTINADO
+        );
+
+        when(usuarioService.listarHistorico(1L, null, null, null))
+                .thenReturn(List.of(item));
+
+        mockMvc.perform(get("/api/usuarios/{id}/historico", 1L)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].status").value("DESTINADO"));
+
+        when(usuarioService.listarHistorico(99L, null, null, null))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado"));
+
+        mockMvc.perform(get("/api/usuarios/{id}/historico", 99L)
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+
+        LocalDate inicio = LocalDate.of(2026, 11, 28);
+        LocalDate fim = LocalDate.of(2026, 11, 1);
+        when(usuarioService.listarHistorico(1L, null, inicio, fim))
+                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Período inválido"));
+
+        mockMvc.perform(get("/api/usuarios/{id}/historico", 1L)
+                        .param("dataInicio", "2026-11-28")
+                        .param("dataFim", "2026-11-01")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Período inválido"));
+    }
 }

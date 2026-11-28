@@ -238,5 +238,95 @@ class UsuarioHistoricoIntegrationTest {
                     .body(LISTA_HISTORICO_TYPE)
         );
         assertEquals(400, exPeriodo.getStatusCode().value());
+
+        // 6. Filtro apenas com dataInicio (sem dataFim) e apenas com dataFim (sem dataInicio)
+        List<ItemHistoricoDTO> apenasDataInicio = restClient
+            .get()
+            .uri(uriBuilder ->
+                uriBuilder
+                    .path("/api/usuarios/{id}/historico")
+                    .queryParam("dataInicio", cincoDiasAtras.toString())
+                    .build(usuarioCriadoId)
+            )
+            .retrieve()
+            .body(LISTA_HISTORICO_TYPE);
+        assertNotNull(apenasDataInicio);
+        assertEquals(2, apenasDataInicio.size());
+
+        List<ItemHistoricoDTO> apenasDataFim = restClient
+            .get()
+            .uri(uriBuilder ->
+                uriBuilder
+                    .path("/api/usuarios/{id}/historico")
+                    .queryParam("dataFim", vinteDiasAtras.toString())
+                    .build(usuarioCriadoId)
+            )
+            .retrieve()
+            .body(LISTA_HISTORICO_TYPE);
+        assertNotNull(apenasDataFim);
+        assertEquals(1, apenasDataFim.size());
+        assertEquals(StatusLote.DESTINADO, apenasDataFim.get(0).status());
+
+        // 7. Categoria sem registros retorna lista vazia
+        List<ItemHistoricoDTO> semResultados = restClient
+            .get()
+            .uri(
+                "/api/usuarios/{id}/historico?categoriaMaterial=LAMPADAS",
+                usuarioCriadoId
+            )
+            .retrieve()
+            .body(LISTA_HISTORICO_TYPE);
+        assertNotNull(semResultados);
+        assertTrue(semResultados.isEmpty());
+
+        // 8. Usuário inexistente retorna 404 Not Found
+        RestClientResponseException exUsuarioInexistente = assertThrows(
+            RestClientResponseException.class,
+            () ->
+                restClient
+                    .get()
+                    .uri("/api/usuarios/{id}/historico", 999999L)
+                    .retrieve()
+                    .body(LISTA_HISTORICO_TYPE)
+        );
+        assertEquals(404, exUsuarioInexistente.getStatusCode().value());
+
+        // 9. Isolamento entre usuários: lote de outro usuário não aparece no histórico de Lucas
+        Usuario outroUsuario = new Usuario();
+        outroUsuario.setNome("Outro Usuário");
+        outroUsuario.setCpf("11122233344");
+        outroUsuario.setEmail("outro.historico@email.com");
+        outroUsuario.setSenha("senha123");
+        outroUsuario = usuarioRepository.save(outroUsuario);
+
+        try {
+            loteResiduoService.registrarRecepcao(
+                empresaCriadaId,
+                new LoteResiduoCreateRequest(
+                    outroUsuario.getNome(),
+                    outroUsuario.getEmail(),
+                    hoje,
+                    CategoriaMaterial.INFORMATICA,
+                    "Monitor",
+                    new BigDecimal("3.000"),
+                    UrgenciaDescarte.MEDIA,
+                    outroUsuario.getId()
+                )
+            );
+
+            List<ItemHistoricoDTO> historicoLucas = restClient
+                .get()
+                .uri("/api/usuarios/{id}/historico", usuarioCriadoId)
+                .retrieve()
+                .body(LISTA_HISTORICO_TYPE);
+            assertNotNull(historicoLucas);
+            assertEquals(3, historicoLucas.size());
+        } finally {
+            loteResiduoRepository.deleteAll(
+                loteResiduoRepository
+                    .findByEmpresaIdOrderByDataRecepcaoDescIdDesc(empresaCriadaId)
+            );
+            usuarioRepository.deleteById(outroUsuario.getId());
+        }
     }
 }
