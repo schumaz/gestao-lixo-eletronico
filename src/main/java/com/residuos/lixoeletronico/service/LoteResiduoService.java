@@ -1,5 +1,6 @@
 package com.residuos.lixoeletronico.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -250,8 +251,62 @@ public class LoteResiduoService {
 
     @Transactional(readOnly = true)
     public List<ItemHistoricoDTO> listarHistoricoPorUsuario(Long usuarioId) {
-        Specification<LoteResiduo> spec = (root, query, cb) ->
-            cb.equal(root.get("usuario").get("id"), usuarioId);
+        return listarHistoricoPorUsuario(usuarioId, null, null, null);
+    }
+
+    /**
+     * Lista o histórico de descartes de um usuário com status de destinação e filtros opcionais
+     * por categoria de material e período (data inicial e data final inclusivas).
+     */
+    @Transactional(readOnly = true)
+    public List<ItemHistoricoDTO> listarHistoricoPorUsuario(
+        Long usuarioId,
+        CategoriaMaterial categoriaMaterial,
+        LocalDate dataInicio,
+        LocalDate dataFim
+    ) {
+        if (usuarioId == null) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "ID do usuário é obrigatório."
+            );
+        }
+        if (
+            dataInicio != null &&
+            dataFim != null &&
+            dataInicio.isAfter(dataFim)
+        ) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "A data inicial do período não pode ser posterior à data final."
+            );
+        }
+
+        Specification<LoteResiduo> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("usuario").get("id"), usuarioId));
+
+            if (categoriaMaterial != null) {
+                predicates.add(
+                    cb.equal(root.get("categoriaMaterial"), categoriaMaterial)
+                );
+            }
+            if (dataInicio != null) {
+                predicates.add(
+                    cb.greaterThanOrEqualTo(
+                        root.get("dataRecepcao"),
+                        dataInicio
+                    )
+                );
+            }
+            if (dataFim != null) {
+                predicates.add(
+                    cb.lessThanOrEqualTo(root.get("dataRecepcao"), dataFim)
+                );
+            }
+
+            return cb.and(predicates.toArray(Predicate[]::new));
+        };
 
         Sort sort = Sort.by(
             Sort.Order.desc("dataRecepcao"),
@@ -270,7 +325,8 @@ public class LoteResiduoService {
                     lote.getEmpresa() != null
                         ? lote.getEmpresa().getNome()
                         : "Empresa não informada",
-                    lote.getDataRecepcao()
+                    lote.getDataRecepcao(),
+                    lote.getStatus()
                 )
             )
             .toList();

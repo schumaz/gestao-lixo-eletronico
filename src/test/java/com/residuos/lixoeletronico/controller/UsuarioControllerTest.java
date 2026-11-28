@@ -1,6 +1,8 @@
 package com.residuos.lixoeletronico.controller;
 
+import java.time.LocalDate;
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -8,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -18,10 +22,14 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.residuos.lixoeletronico.dto.usuario.ItemHistoricoDTO;
+import com.residuos.lixoeletronico.model.enums.CategoriaMaterial;
+import com.residuos.lixoeletronico.model.enums.StatusLote;
 import com.residuos.lixoeletronico.service.UsuarioService;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,7 +45,9 @@ class UsuarioControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(usuarioController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(usuarioController)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
     }
 
     @Test
@@ -138,5 +148,70 @@ class UsuarioControllerTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(usuarioService);
+    }
+
+    @Test
+    @DisplayName("GET /api/usuarios/{id}/historico - Deve retornar histórico com status e filtros opcionais")
+    void deveListarHistoricoComFiltros() throws Exception {
+        LocalDate inicio = LocalDate.of(2026, 11, 1);
+        LocalDate fim = LocalDate.of(2026, 11, 28);
+        ItemHistoricoDTO item = new ItemHistoricoDTO(
+                "INFORMATICA",
+                12.5,
+                "CODEL Reciclagem",
+                LocalDate.of(2026, 11, 20),
+                StatusLote.EM_PROCESSAMENTO
+        );
+
+        when(usuarioService.listarHistorico(1L, CategoriaMaterial.INFORMATICA, inicio, fim))
+                .thenReturn(List.of(item));
+
+        mockMvc.perform(get("/api/usuarios/{id}/historico", 1L)
+                        .param("categoriaMaterial", "INFORMATICA")
+                        .param("dataInicio", "2026-11-01")
+                        .param("dataFim", "2026-11-28")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].material").value("INFORMATICA"))
+                .andExpect(jsonPath("$[0].pesoKg").value(12.5))
+                .andExpect(jsonPath("$[0].status").value("EM_PROCESSAMENTO"));
+
+        verify(usuarioService, times(1))
+                .listarHistorico(1L, CategoriaMaterial.INFORMATICA, inicio, fim);
+    }
+
+    @Test
+    @DisplayName("GET /api/usuarios/{id}/historico - Deve retornar 400 Bad Request para data ou categoria inválida")
+    void deveRetornar400ParaFiltroInvalidoNoHistorico() throws Exception {
+        mockMvc.perform(get("/api/usuarios/{id}/historico", 1L)
+                        .param("dataInicio", "data-invalida"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        mockMvc.perform(get("/api/usuarios/{id}/historico", 1L)
+                        .param("categoriaMaterial", "INEXISTENTE"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+
+        verify(usuarioService, never()).listarHistorico(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("GET /api/usuarios/{id}/perfil - Deve repassar filtros de categoria e período quando informados")
+    void deveRepassarFiltrosNoPerfilCompleto() throws Exception {
+        LocalDate inicio = LocalDate.of(2026, 11, 1);
+        LocalDate fim = LocalDate.of(2026, 11, 28);
+        when(usuarioService.buscarPerfilCompletoPorId(1L, CategoriaMaterial.PILHAS_BATERIAS, inicio, fim))
+                .thenReturn(null);
+
+        mockMvc.perform(get("/api/usuarios/{id}/perfil", 1L)
+                        .param("categoriaMaterial", "PILHAS_BATERIAS")
+                        .param("dataInicio", "2026-11-01")
+                        .param("dataFim", "2026-11-28")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
+
+        verify(usuarioService, times(1))
+                .buscarPerfilCompletoPorId(1L, CategoriaMaterial.PILHAS_BATERIAS, inicio, fim);
     }
 }

@@ -290,6 +290,55 @@ class LoteResiduoServiceTest {
         );
     }
 
+    @Test
+    @DisplayName("Deve listar histórico do usuário incluindo o status de destinação de cada lote")
+    @SuppressWarnings("unchecked")
+    void deveListarHistoricoPorUsuarioComStatusEFiltros() {
+        LoteResiduo lote = criarLote(30L, 1L, StatusLote.EM_PROCESSAMENTO);
+        LocalDate inicio = LocalDate.now().minusDays(7);
+        LocalDate fim = LocalDate.now();
+        when(loteResiduoRepository.findAll(any(Specification.class), any(Sort.class)))
+                .thenReturn(List.of(lote));
+
+        var historico = service.listarHistoricoPorUsuario(
+                5L,
+                CategoriaMaterial.INFORMATICA,
+                inicio,
+                fim
+        );
+
+        assertEquals(1, historico.size());
+        assertEquals("INFORMATICA", historico.get(0).material());
+        assertEquals("CODEL Reciclagem", historico.get(0).nomeEmpresaDestino());
+        assertEquals(StatusLote.EM_PROCESSAMENTO, historico.get(0).status());
+        verify(loteResiduoRepository, times(1)).findAll(
+                any(Specification.class),
+                eq(Sort.by(Sort.Order.desc("dataRecepcao"), Sort.Order.desc("id")))
+        );
+    }
+
+    @Test
+    @DisplayName("Deve lançar 400 Bad Request ao consultar histórico com usuarioId nulo ou dataInicio após dataFim")
+    void deveRejeitarPeriodoOuUsuarioInvalidoNoHistorico() {
+        ResponseStatusException exUsuarioNulo = assertThrows(
+                ResponseStatusException.class,
+                () -> service.listarHistoricoPorUsuario(null, null, null, null)
+        );
+        ResponseStatusException exPeriodoInvalido = assertThrows(
+                ResponseStatusException.class,
+                () -> service.listarHistoricoPorUsuario(
+                        1L,
+                        null,
+                        LocalDate.now(),
+                        LocalDate.now().minusDays(1)
+                )
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exUsuarioNulo.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, exPeriodoInvalido.getStatusCode());
+        verifyNoInteractions(loteResiduoRepository);
+    }
+
     private LoteResiduo criarLote(Long loteId, Long empresaId, StatusLote status) {
         Empresa empresa = new Empresa(empresaId, "CODEL Reciclagem", "codel123", "contato@codel.com");
         LoteResiduo lote = new LoteResiduo(

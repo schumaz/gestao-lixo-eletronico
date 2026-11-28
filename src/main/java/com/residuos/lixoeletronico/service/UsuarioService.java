@@ -1,5 +1,6 @@
 package com.residuos.lixoeletronico.service;
 
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
@@ -18,6 +19,7 @@ import com.residuos.lixoeletronico.dto.usuario.UsuarioPerfilResponse;
 import com.residuos.lixoeletronico.dto.usuario.UsuarioResponse;
 import com.residuos.lixoeletronico.dto.usuario.UsuarioUpdateRequest;
 import com.residuos.lixoeletronico.model.Usuario;
+import com.residuos.lixoeletronico.model.enums.CategoriaMaterial;
 import com.residuos.lixoeletronico.repository.EmpresaRepository;
 import com.residuos.lixoeletronico.repository.UsuarioRepository;
 
@@ -159,11 +161,28 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public UsuarioPerfilResponse buscarPerfilCompletoPorId(Long id) {
+        return buscarPerfilCompletoPorId(id, null, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioPerfilResponse buscarPerfilCompletoPorId(
+            Long id,
+            CategoriaMaterial categoriaMaterial,
+            LocalDate dataInicio,
+            LocalDate dataFim
+    ) {
         Usuario usuario = buscarPorId(id);
 
-        List<ItemHistoricoDTO> historico = loteResiduoService != null
-                ? loteResiduoService.listarHistoricoPorUsuario(id)
-                : Collections.emptyList();
+        boolean possuiFiltros = categoriaMaterial != null || dataInicio != null || dataFim != null;
+
+        List<ItemHistoricoDTO> historico;
+        if (loteResiduoService == null) {
+            historico = Collections.emptyList();
+        } else if (possuiFiltros) {
+            historico = loteResiduoService.listarHistoricoPorUsuario(id, categoriaMaterial, dataInicio, dataFim);
+        } else {
+            historico = loteResiduoService.listarHistoricoPorUsuario(id);
+        }
 
         double totalKg = loteResiduoService != null
                 ? loteResiduoService.calcularTotalKg(historico)
@@ -186,6 +205,25 @@ public class UsuarioService {
                 materialMaisDescartado,
                 totalKg,
                 historico
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<ItemHistoricoDTO> listarHistorico(
+            Long usuarioId,
+            CategoriaMaterial categoriaMaterial,
+            LocalDate dataInicio,
+            LocalDate dataFim
+    ) {
+        buscarPorId(usuarioId);
+        if (loteResiduoService == null) {
+            return Collections.emptyList();
+        }
+        return loteResiduoService.listarHistoricoPorUsuario(
+                usuarioId,
+                categoriaMaterial,
+                dataInicio,
+                dataFim
         );
     }
 }

@@ -25,6 +25,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.residuos.lixoeletronico.dto.usuario.ItemHistoricoDTO;
 import com.residuos.lixoeletronico.model.Usuario;
+import com.residuos.lixoeletronico.model.enums.CategoriaMaterial;
+import com.residuos.lixoeletronico.model.enums.StatusLote;
 import com.residuos.lixoeletronico.repository.EmpresaRepository;
 import com.residuos.lixoeletronico.repository.UsuarioRepository;
 
@@ -178,5 +180,68 @@ class UsuarioServiceTest {
         verify(ultimoItem, times(1)).nomeEmpresaDestino();
         verify(loteResiduoService, times(1)).calcularTotalKg(historico);
         verify(loteResiduoService, times(1)).obterMaterialMaisDescartado(historico);
+    }
+
+    @Test
+    @DisplayName("Deve listar histórico filtrado por categoria e período validando existência do usuário")
+    void deveListarHistoricoComFiltros() {
+        LocalDate inicio = LocalDate.of(2026, 11, 1);
+        LocalDate fim = LocalDate.of(2026, 11, 28);
+        ItemHistoricoDTO item = new ItemHistoricoDTO(
+                "INFORMATICA",
+                10.0,
+                "CODEL Reciclagem",
+                LocalDate.of(2026, 11, 20),
+                StatusLote.EM_PROCESSAMENTO
+        );
+
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuarioMock));
+        when(loteResiduoService.listarHistoricoPorUsuario(1L, CategoriaMaterial.INFORMATICA, inicio, fim))
+                .thenReturn(List.of(item));
+
+        List<ItemHistoricoDTO> resultado = usuarioService.listarHistorico(
+                1L,
+                CategoriaMaterial.INFORMATICA,
+                inicio,
+                fim
+        );
+
+        assertEquals(1, resultado.size());
+        assertEquals(StatusLote.EM_PROCESSAMENTO, resultado.get(0).status());
+        verify(loteResiduoService, times(1))
+                .listarHistoricoPorUsuario(1L, CategoriaMaterial.INFORMATICA, inicio, fim);
+    }
+
+    @Test
+    @DisplayName("Deve buscar perfil completo com filtros delegando para listagem filtrada de histórico")
+    void deveBuscarPerfilCompletoComFiltros() {
+        LocalDate inicio = LocalDate.of(2026, 11, 1);
+        LocalDate fim = LocalDate.of(2026, 11, 28);
+        ItemHistoricoDTO item = new ItemHistoricoDTO(
+                "PILHAS_BATERIAS",
+                3.5,
+                "EcoPonto",
+                LocalDate.of(2026, 11, 15),
+                StatusLote.DESTINADO
+        );
+        List<ItemHistoricoDTO> historico = List.of(item);
+
+        when(usuarioRepository.findById(1L)).thenReturn(Optional.of(usuarioMock));
+        when(loteResiduoService.listarHistoricoPorUsuario(1L, CategoriaMaterial.PILHAS_BATERIAS, inicio, fim))
+                .thenReturn(historico);
+        when(loteResiduoService.calcularTotalKg(historico)).thenReturn(3.5);
+        when(loteResiduoService.obterMaterialMaisDescartado(historico)).thenReturn("PILHAS_BATERIAS");
+
+        var perfil = usuarioService.buscarPerfilCompletoPorId(
+                1L,
+                CategoriaMaterial.PILHAS_BATERIAS,
+                inicio,
+                fim
+        );
+
+        assertNotNull(perfil);
+        assertEquals(1, perfil.historico().size());
+        assertEquals(StatusLote.DESTINADO, perfil.historico().get(0).status());
+        assertEquals(3.5, perfil.totalKgDescartado());
     }
 }
