@@ -12,8 +12,8 @@ spring:
       active: local  
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:lixo_eletronico_db}
-    username: postgres
-    password: Jota2587!
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
