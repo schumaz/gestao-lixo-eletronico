@@ -6,10 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record AvaliacaoCreateRequest(
-<<<<<<< Updated upstream
-    @NotNull(message = "Usuário é obrigatório")
-    Long usuarioId,
-=======
     @NotNull(message = "Usuário é obrigatório") Long usuarioId,
 
     @Size(
@@ -17,7 +13,6 @@ public record AvaliacaoCreateRequest(
         message = "Nome do usuário deve ter no máximo 150 caracteres"
     )
     String nomeUsuario,
->>>>>>> Stashed changes
 
     @NotNull(message = "Nota é obrigatória")
     @Min(value = 1, message = "A nota mínima é 1")

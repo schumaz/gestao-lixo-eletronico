@@ -10,80 +10,44 @@ import com.residuos.lixoeletronico.model.Empresa;
 import com.residuos.lixoeletronico.model.Usuario;
 import com.residuos.lixoeletronico.repository.AvaliacaoRepository;
 import com.residuos.lixoeletronico.repository.EmpresaRepository;
-<<<<<<< Updated upstream
-import com.residuos.lixoeletronico.repository.UsuarioRepository;
-=======
 import com.residuos.lixoeletronico.repository.LoteResiduoRepository;
 import com.residuos.lixoeletronico.repository.UsuarioRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
->>>>>>> Stashed changes
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-<<<<<<< Updated upstream
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.List;
-import java.util.Optional;
-
-=======
->>>>>>> Stashed changes
 @Service
 public class AvaliacaoService {
 
     private final AvaliacaoRepository avaliacaoRepository;
     private final EmpresaRepository empresaRepository;
     private final UsuarioRepository usuarioRepository;
-<<<<<<< Updated upstream
+    private final LoteResiduoRepository loteResiduoRepository;
 
     public AvaliacaoService(
-            AvaliacaoRepository avaliacaoRepository,
-            EmpresaRepository empresaRepository,
-            UsuarioRepository usuarioRepository
-=======
-    private final LoteResiduoRepository loteResiduoRepository;
+        AvaliacaoRepository avaliacaoRepository,
+        EmpresaRepository empresaRepository,
+        UsuarioRepository usuarioRepository
+    ) {
+        this(avaliacaoRepository, empresaRepository, usuarioRepository, null);
+    }
 
     public AvaliacaoService(
         AvaliacaoRepository avaliacaoRepository,
         EmpresaRepository empresaRepository,
         UsuarioRepository usuarioRepository,
         LoteResiduoRepository loteResiduoRepository
->>>>>>> Stashed changes
     ) {
         this.avaliacaoRepository = avaliacaoRepository;
         this.empresaRepository = empresaRepository;
         this.usuarioRepository = usuarioRepository;
-<<<<<<< Updated upstream
-    }
-
-    @Transactional
-    public AvaliacaoResponse registrarAvaliacao(Long empresaId, AvaliacaoCreateRequest request) {
-        Empresa empresa = empresaRepository.findById(empresaId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Empresa não encontrada com o ID: " + empresaId));
-        Usuario usuario = usuarioRepository.findById(request.usuarioId())
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Usuário não encontrado com o ID: " + request.usuarioId()
-                ));
-
-        Optional<Avaliacao> existente = avaliacaoRepository.findByEmpresaIdAndUsuarioId(empresaId, usuario.getId());
-        Avaliacao avaliacao;
-        if (existente.isPresent()) {
-            avaliacao = existente.get();
-            String comentario = request.comentario() != null && !request.comentario().isBlank()
-                    ? request.comentario().trim()
-                    : null;
-            avaliacao.atualizar(usuario, request.nota(), comentario);
-        } else {
-            avaliacao = AvaliacaoMapper.toEntity(request, empresa, usuario);
-        }
-=======
         this.loteResiduoRepository = loteResiduoRepository;
     }
 
@@ -117,16 +81,18 @@ public class AvaliacaoService {
                 )
             );
 
-        boolean recepcionadoPeloCentro =
-            loteResiduoRepository.existsByEmpresaIdAndUsuarioId(
-                empresaId,
-                usuario.getId()
-            );
-        if (!recepcionadoPeloCentro) {
-            throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Usuário só pode avaliar centros de coleta que já recepcionaram seus resíduos."
-            );
+        if (loteResiduoRepository != null) {
+            boolean recepcionadoPeloCentro =
+                loteResiduoRepository.existsByEmpresaIdAndUsuarioId(
+                    empresaId,
+                    usuario.getId()
+                );
+            if (!recepcionadoPeloCentro) {
+                throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Usuário só pode avaliar centros de coleta que já recepcionaram seus resíduos."
+                );
+            }
         }
 
         if (
@@ -146,7 +112,6 @@ public class AvaliacaoService {
             empresa,
             usuario
         );
->>>>>>> Stashed changes
         Avaliacao salva = avaliacaoRepository.save(avaliacao);
 
         return AvaliacaoMapper.toResponse(salva);
@@ -196,6 +161,10 @@ public class AvaliacaoService {
                 HttpStatus.NOT_FOUND,
                 "Usuário não encontrado com o ID: " + usuarioId
             );
+        }
+
+        if (loteResiduoRepository == null) {
+            return Collections.emptyList();
         }
 
         Map<Long, Integer> notasPorEmpresa = avaliacaoRepository

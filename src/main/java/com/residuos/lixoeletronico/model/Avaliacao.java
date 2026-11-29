@@ -9,12 +9,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-<<<<<<< Updated upstream
 import jakarta.persistence.UniqueConstraint;
-=======
 import java.time.Instant;
 import java.util.Objects;
->>>>>>> Stashed changes
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -23,11 +20,11 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
 @Table(
-        name = "tb_avaliacao",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uk_avaliacao_empresa_usuario",
-                columnNames = {"empresa_id", "usuario_id"}
-        )
+    name = "tb_avaliacao",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_avaliacao_empresa_usuario",
+        columnNames = { "empresa_id", "usuario_id" }
+    )
 )
 @Getter
 @Setter
@@ -63,10 +60,6 @@ public class Avaliacao {
     @Column(name = "atualizado_em")
     private Instant atualizadoEm;
 
-<<<<<<< Updated upstream
-    public Avaliacao(Empresa empresa, String nomeUsuario, Integer nota, String comentario) {
-        validarNota(nota);
-=======
     public Avaliacao(
         Empresa empresa,
         String nomeUsuario,
@@ -79,26 +72,31 @@ public class Avaliacao {
     public Avaliacao(
         Empresa empresa,
         Usuario usuario,
+        Integer nota,
+        String comentario
+    ) {
+        this(
+            empresa,
+            usuario,
+            usuario != null ? usuario.getNome() : null,
+            nota,
+            comentario
+        );
+    }
+
+    public Avaliacao(
+        Empresa empresa,
+        Usuario usuario,
         String nomeUsuario,
         Integer nota,
         String comentario
     ) {
-        if (nota == null || nota < 1 || nota > 5) {
-            throw new IllegalArgumentException(
-                "A nota deve estar entre 1 e 5."
-            );
-        }
->>>>>>> Stashed changes
+        validarNota(nota);
         this.empresa = empresa;
         this.usuario = usuario;
         this.nomeUsuario = nomeUsuario;
         this.nota = nota;
         this.comentario = comentario;
-    }
-
-    public Avaliacao(Empresa empresa, Usuario usuario, Integer nota, String comentario) {
-        atualizar(usuario, nota, comentario);
-        this.empresa = empresa;
     }
 
     public void atualizar(Usuario usuario, Integer nota, String comentario) {
@@ -111,7 +109,9 @@ public class Avaliacao {
 
     private static void validarNota(Integer nota) {
         if (nota == null || nota < 1 || nota > 5) {
-            throw new IllegalArgumentException("A nota deve estar entre 1 e 5.");
+            throw new IllegalArgumentException(
+                "A nota deve estar entre 1 e 5."
+            );
         }
     }
 

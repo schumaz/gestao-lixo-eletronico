@@ -8,17 +8,12 @@ public final class AvaliacaoMapper {
 
     private AvaliacaoMapper() {}
 
-<<<<<<< Updated upstream
-    public static Avaliacao toEntity(AvaliacaoCreateRequest request, Empresa empresa, Usuario usuario) {
-        if (request == null || usuario == null) {
-=======
     public static Avaliacao toEntity(
         AvaliacaoCreateRequest request,
         Empresa empresa,
         Usuario usuario
     ) {
         if (request == null) {
->>>>>>> Stashed changes
             return null;
         }
 
@@ -34,9 +29,6 @@ public final class AvaliacaoMapper {
                 ? request.comentario().trim()
                 : null;
 
-<<<<<<< Updated upstream
-        return new Avaliacao(empresa, usuario, request.nota(), comentarioLimpo);
-=======
         return new Avaliacao(
             empresa,
             usuario,
@@ -44,7 +36,6 @@ public final class AvaliacaoMapper {
             request.nota(),
             comentarioLimpo
         );
->>>>>>> Stashed changes
     }
 
     public static AvaliacaoResponse toResponse(Avaliacao avaliacao) {
