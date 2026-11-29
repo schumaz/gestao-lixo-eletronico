@@ -64,6 +64,29 @@ class AvaliacaoServiceTest {
     }
 
     @Test
+    @DisplayName("Deve registrar avaliação com nota mínima (1) e comentário nulo")
+    void deveRegistrarAvaliacaoComNotaMinimaESemComentario() {
+        Empresa empresa = new Empresa(1L, "CODEL Reciclagem", "codel123", "contato@codel.com");
+        AvaliacaoCreateRequest request = new AvaliacaoCreateRequest("Gianluca", 1, null);
+
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa));
+        when(avaliacaoRepository.save(any(Avaliacao.class))).thenAnswer(invocation -> {
+            Avaliacao a = invocation.getArgument(0);
+            a.setId(51L);
+            return a;
+        });
+
+        AvaliacaoResponse response = service.registrarAvaliacao(1L, request);
+
+        assertEquals(51L, response.id());
+        assertEquals(1L, response.empresaId());
+        assertEquals("Gianluca", response.nomeUsuario());
+        assertEquals(1, response.nota());
+        assertNull(response.comentario());
+        verify(avaliacaoRepository, times(1)).save(any(Avaliacao.class));
+    }
+
+    @Test
     @DisplayName("Deve lançar 404 Not Found ao tentar avaliar empresa inexistente")
     void deveLancarNotFoundAoAvaliarEmpresaInexistente() {
         AvaliacaoCreateRequest request = new AvaliacaoCreateRequest("Mariana", 5, "Ótimo");
@@ -98,6 +121,28 @@ class AvaliacaoServiceTest {
         assertEquals(4.7, resumo.mediaNota());
         assertEquals(2L, resumo.totalAvaliacoes());
         assertEquals(2, resumo.avaliacoes().size());
+        assertEquals("Mariana", resumo.avaliacoes().get(0).nomeUsuario());
+    }
+
+    @Test
+    @DisplayName("Deve retornar resumo com 1 avaliação preservando nota exata")
+    void deveObterResumoComUmaUnicaAvaliacao() {
+        Empresa empresa = new Empresa(1L, "CODEL Reciclagem", "codel123", "contato@codel.com");
+        Avaliacao av = new Avaliacao(empresa, "Gianluca", 3, "Atendimento rápido");
+        av.setId(10L);
+
+        when(empresaRepository.existsById(1L)).thenReturn(true);
+        when(avaliacaoRepository.countByEmpresaId(1L)).thenReturn(1L);
+        when(avaliacaoRepository.calcularMediaNotasPorEmpresa(1L)).thenReturn(3.0);
+        when(avaliacaoRepository.findByEmpresaIdOrderByCriadoEmDescIdDesc(1L)).thenReturn(List.of(av));
+
+        ResumoAvaliacaoResponse resumo = service.obterResumoAvaliacoes(1L);
+
+        assertEquals(1L, resumo.empresaId());
+        assertEquals(3.0, resumo.mediaNota());
+        assertEquals(1L, resumo.totalAvaliacoes());
+        assertEquals(1, resumo.avaliacoes().size());
+        assertEquals(3, resumo.avaliacoes().get(0).nota());
     }
 
     @Test
@@ -113,5 +158,20 @@ class AvaliacaoServiceTest {
         assertEquals(0L, resumo.totalAvaliacoes());
         assertTrue(resumo.avaliacoes().isEmpty());
         verify(avaliacaoRepository, never()).calcularMediaNotasPorEmpresa(any());
+    }
+
+    @Test
+    @DisplayName("Deve lançar 404 Not Found ao consultar resumo de empresa inexistente")
+    void deveLancarNotFoundAoObterResumoDeEmpresaInexistente() {
+        when(empresaRepository.existsById(999L)).thenReturn(false);
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> service.obterResumoAvaliacoes(999L)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        verify(avaliacaoRepository, never()).countByEmpresaId(any());
+        verify(avaliacaoRepository, never()).findByEmpresaIdOrderByCriadoEmDescIdDesc(any());
     }
 }
