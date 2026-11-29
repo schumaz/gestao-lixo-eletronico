@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.residuos.lixoeletronico.dto.empresa.BuscaEmpresasResponse;
 import com.residuos.lixoeletronico.dto.empresa.EmpresaCreateRequest;
 import com.residuos.lixoeletronico.dto.empresa.EmpresaMapper;
 import com.residuos.lixoeletronico.dto.empresa.EmpresaProximaResponse;
@@ -118,24 +119,100 @@ public class EmpresaService {
             String filtroNome,
             String filtroEndereco
     ) {
+        return buscarEmpresasComStatus(usuarioId, filtroNome, filtroEndereco).empresas();
+    }
+
+    @Transactional(readOnly = true)
+    public BuscaEmpresasResponse buscarEmpresasComStatus(
+            Long usuarioId,
+            String filtroNome,
+            String filtroEndereco
+    ) {
         Usuario usuario = (usuarioId != null && usuarioRepository != null)
                 ? usuarioRepository.findById(usuarioId).orElse(null)
                 : null;
 
+        DiagnosticoLocalizacaoUsuario diagUsuario = diagnosticarLocalizacaoUsuario(usuarioId, usuario);
+
         String nomeNorm = normalizarTexto(filtroNome);
         String enderecoNorm = normalizarTexto(filtroEndereco);
 
-        return empresaRepository.findAll()
-                .stream()
+        List<Empresa> todasEmpresas = empresaRepository.findAll();
+        long totalCadastradas = todasEmpresas.size();
+
+        List<EmpresaProximaResponse> filtradas = todasEmpresas.stream()
                 .filter(emp -> nomeNorm.isEmpty() || normalizarTexto(emp.getNome()).contains(nomeNorm))
                 .filter(emp -> correspondeEnderecoEmpresa(emp, enderecoNorm))
-                .map(emp -> calcularProximidadeEmpresa(emp, usuario))
+                .map(emp -> calcularProximidadeEmpresa(emp, diagUsuario))
                 .sorted(Comparator
                         .comparingInt(EmpresaRanqueada::prioridade)
                         .thenComparing(EmpresaRanqueada::distanciaOrdenacao)
                         .thenComparing(r -> normalizarTexto(r.response().nome())))
                 .map(EmpresaRanqueada::response)
                 .toList();
+
+        return new BuscaEmpresasResponse(
+                filtradas,
+                diagUsuario.disponivel(),
+                diagUsuario.aviso(),
+                totalCadastradas
+        );
+    }
+
+    private DiagnosticoLocalizacaoUsuario diagnosticarLocalizacaoUsuario(Long usuarioId, Usuario usuario) {
+        if (usuarioId == null) {
+            return new DiagnosticoLocalizacaoUsuario(
+                    false,
+                    "Localização não identificada — exibindo pontos cadastrados no sistema.",
+                    null, null, "", "", "", ""
+            );
+        }
+
+        if (usuario == null) {
+            return new DiagnosticoLocalizacaoUsuario(
+                    false,
+                    "Não foi possível obter os dados de localização da sua conta.",
+                    null, null, "", "", "", ""
+            );
+        }
+
+        Object origemEndereco = lerObjetoCampo(usuario, "getEndereco");
+        if (origemEndereco == null) {
+            origemEndereco = usuario;
+        }
+
+        Double lat = lerCampoDouble(origemEndereco, "getLatitude");
+        Double lon = lerCampoDouble(origemEndereco, "getLongitude");
+        boolean gpsValido = coordenadasValidas(lat, lon);
+
+        String cep = lerCampoTexto(origemEndereco, "getCep").replaceAll("\\D", "");
+        String bairro = normalizarTexto(lerCampoTexto(origemEndereco, "getBairro"));
+        String cidade = normalizarTexto(lerCampoTexto(origemEndereco, "getCidade"));
+        String uf = normalizarTexto(primeiroNaoVazio(
+                lerCampoTexto(origemEndereco, "getUf"),
+                lerCampoTexto(origemEndereco, "getEstado")
+        ));
+
+        boolean temEnderecoTextual = !cep.isEmpty() || !cidade.isEmpty() || !uf.isEmpty();
+
+        if (!gpsValido && !temEnderecoTextual) {
+            boolean temCoordenadaInvalida = (lat != null || lon != null);
+            String aviso = temCoordenadaInvalida
+                    ? "Coordenadas da sua localização são inválidas — exibindo pontos em ordem alfabética."
+                    : "Seu endereço não está cadastrado — exibindo pontos em ordem alfabética.";
+            return new DiagnosticoLocalizacaoUsuario(false, aviso, null, null, "", "", "", "");
+        }
+
+        return new DiagnosticoLocalizacaoUsuario(
+                true,
+                null,
+                gpsValido ? lat : null,
+                gpsValido ? lon : null,
+                cep,
+                bairro,
+                cidade,
+                uf
+        );
     }
 
     private boolean correspondeEnderecoEmpresa(Empresa emp, String enderecoNorm) {
@@ -162,94 +239,121 @@ public class EmpresaService {
                 || (!cepNumericoFiltro.isEmpty() && cepNumericoEmpresa.contains(cepNumericoFiltro));
     }
 
-    private EmpresaRanqueada calcularProximidadeEmpresa(Empresa emp, Usuario usuario) {
+    private EmpresaRanqueada calcularProximidadeEmpresa(
+            Empresa emp,
+            DiagnosticoLocalizacaoUsuario diagUsuario
+    ) {
         Endereco endEmp = emp.getEndereco();
-        String cidadeEmp = lerCampoTexto(endEmp, "getCidade");
-        String ufEmp = !lerCampoTexto(endEmp, "getUf").isBlank()
-                ? lerCampoTexto(endEmp, "getUf")
-                : lerCampoTexto(endEmp, "getEstado");
+        if (endEmp == null) {
+            return new EmpresaRanqueada(
+                    EmpresaProximaResponse.fromEntity(emp, null, "Localização não informada", false),
+                    6,
+                    Double.MAX_VALUE
+            );
+        }
 
-        if (usuario == null) {
+        String cidadeEmp = lerCampoTexto(endEmp, "getCidade");
+        String ufEmp = primeiroNaoVazio(
+                lerCampoTexto(endEmp, "getUf"),
+                lerCampoTexto(endEmp, "getEstado")
+        );
+        String bairroEmp = lerCampoTexto(endEmp, "getBairro");
+        String cepEmp = lerCampoTexto(endEmp, "getCep").replaceAll("\\D", "");
+        Double latEmp = lerCampoDouble(endEmp, "getLatitude");
+        Double lonEmp = lerCampoDouble(endEmp, "getLongitude");
+        boolean gpsEmpValido = coordenadasValidas(latEmp, lonEmp);
+
+        boolean empresaTemAlgumaLocalizacao = gpsEmpValido
+                || !cepEmp.isEmpty()
+                || !cidadeEmp.isBlank()
+                || !ufEmp.isBlank()
+                || !lerCampoTexto(endEmp, "getLogradouro").isBlank();
+
+        if (!empresaTemAlgumaLocalizacao) {
+            return new EmpresaRanqueada(
+                    EmpresaProximaResponse.fromEntity(emp, null, "Localização não informada", false),
+                    6,
+                    Double.MAX_VALUE
+            );
+        }
+
+        if (!diagUsuario.disponivel()) {
             String etiqueta = !cidadeEmp.isBlank()
                     ? cidadeEmp + (!ufEmp.isBlank() ? " - " + ufEmp : "")
                     : "Ponto Autorizado";
             return new EmpresaRanqueada(
-                    EmpresaProximaResponse.fromEntity(emp, null, etiqueta),
+                    EmpresaProximaResponse.fromEntity(emp, null, etiqueta, true),
                     4,
                     Double.MAX_VALUE
             );
         }
 
-        Object origemEndereco = lerObjetoCampo(usuario, "getEndereco");
-        if (origemEndereco == null) {
-            origemEndereco = usuario;
-        }
-
-        Double latUser = lerCampoDouble(origemEndereco, "getLatitude");
-        Double lonUser = lerCampoDouble(origemEndereco, "getLongitude");
-        Double latEmp = lerCampoDouble(endEmp, "getLatitude");
-        Double lonEmp = lerCampoDouble(endEmp, "getLongitude");
-
-        if (latUser != null && lonUser != null && latEmp != null && lonEmp != null) {
-            double km = calcularDistanciaHaversineKm(latUser, lonUser, latEmp, lonEmp);
+        if (diagUsuario.latitude() != null && diagUsuario.longitude() != null && gpsEmpValido) {
+            double km = calcularDistanciaHaversineKm(
+                    diagUsuario.latitude(),
+                    diagUsuario.longitude(),
+                    latEmp,
+                    lonEmp
+            );
             String etiqueta = String.format(Locale.forLanguageTag("pt-BR"), "Aprox. %.1f km", km);
             return new EmpresaRanqueada(
-                    EmpresaProximaResponse.fromEntity(emp, km, etiqueta),
+                    EmpresaProximaResponse.fromEntity(emp, km, etiqueta, true),
                     0,
                     km
             );
         }
 
-        String cepUser = lerCampoTexto(origemEndereco, "getCep").replaceAll("\\D", "");
-        String cepEmp = lerCampoTexto(endEmp, "getCep").replaceAll("\\D", "");
-        if (!cepUser.isEmpty() && cepUser.equals(cepEmp)) {
+        if (!diagUsuario.cep().isEmpty() && diagUsuario.cep().equals(cepEmp)) {
             return new EmpresaRanqueada(
-                    EmpresaProximaResponse.fromEntity(emp, 0.5, "Mesmo CEP"),
+                    EmpresaProximaResponse.fromEntity(emp, 0.5, "Mesmo CEP", true),
                     1,
                     0.5
             );
         }
 
-        String cidadeUserNorm = normalizarTexto(lerCampoTexto(origemEndereco, "getCidade"));
         String cidadeEmpNorm = normalizarTexto(cidadeEmp);
-        String bairroUserNorm = normalizarTexto(lerCampoTexto(origemEndereco, "getBairro"));
-        String bairroEmpNorm = normalizarTexto(lerCampoTexto(endEmp, "getBairro"));
+        String bairroEmpNorm = normalizarTexto(bairroEmp);
 
-        if (!cidadeUserNorm.isEmpty() && cidadeUserNorm.equals(cidadeEmpNorm)) {
-            if (!bairroUserNorm.isEmpty() && bairroUserNorm.equals(bairroEmpNorm)) {
+        if (!diagUsuario.cidade().isEmpty() && diagUsuario.cidade().equals(cidadeEmpNorm)) {
+            if (!diagUsuario.bairro().isEmpty() && diagUsuario.bairro().equals(bairroEmpNorm)) {
                 return new EmpresaRanqueada(
-                        EmpresaProximaResponse.fromEntity(emp, 1.5, "Mesmo bairro"),
+                        EmpresaProximaResponse.fromEntity(emp, 1.5, "Mesmo bairro", true),
                         2,
                         1.5
                 );
             }
             return new EmpresaRanqueada(
-                    EmpresaProximaResponse.fromEntity(emp, 5.0, "Mesma cidade"),
+                    EmpresaProximaResponse.fromEntity(emp, 5.0, "Mesma cidade", true),
                     3,
                     5.0
             );
         }
 
-        String ufUserNorm = normalizarTexto(!lerCampoTexto(origemEndereco, "getUf").isBlank()
-                ? lerCampoTexto(origemEndereco, "getUf")
-                : lerCampoTexto(origemEndereco, "getEstado"));
         String ufEmpNorm = normalizarTexto(ufEmp);
-
-        if (!ufUserNorm.isEmpty() && ufUserNorm.equals(ufEmpNorm)) {
+        if (!diagUsuario.uf().isEmpty() && diagUsuario.uf().equals(ufEmpNorm)) {
             String etiqueta = !cidadeEmp.isBlank() ? cidadeEmp + " - " + ufEmp : ufEmp;
             return new EmpresaRanqueada(
-                    EmpresaProximaResponse.fromEntity(emp, 50.0, etiqueta),
+                    EmpresaProximaResponse.fromEntity(emp, 50.0, etiqueta, true),
                     4,
                     50.0
             );
         }
 
-        String local = !cidadeEmp.isBlank() ? cidadeEmp : "Ponto Autorizado";
+        String local = !cidadeEmp.isBlank()
+                ? cidadeEmp + (!ufEmp.isBlank() ? " - " + ufEmp : "")
+                : "Ponto Autorizado";
         return new EmpresaRanqueada(
-                EmpresaProximaResponse.fromEntity(emp, null, local),
+                EmpresaProximaResponse.fromEntity(emp, null, local, true),
                 5,
                 Double.MAX_VALUE
         );
+    }
+
+    private boolean coordenadasValidas(Double lat, Double lon) {
+        if (lat == null || lon == null) return false;
+        if (!Double.isFinite(lat) || !Double.isFinite(lon)) return false;
+        if (lat == 0.0 && lon == 0.0) return false;
+        return lat >= -90.0 && lat <= 90.0 && lon >= -180.0 && lon <= 180.0;
     }
 
     private double calcularDistanciaHaversineKm(double lat1, double lon1, double lat2, double lon2) {
@@ -261,6 +365,10 @@ public class EmpresaService {
                 * Math.sin(dLon / 2) * Math.sin(dLon / 2);
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         return Math.round(raioTerraKm * c * 10.0) / 10.0;
+    }
+
+    private String primeiroNaoVazio(String primeiro, String segundo) {
+        return !primeiro.isBlank() ? primeiro : segundo;
     }
 
     private String normalizarTexto(String texto) {
@@ -289,6 +397,17 @@ public class EmpresaService {
             return null;
         }
     }
+
+    private record DiagnosticoLocalizacaoUsuario(
+            boolean disponivel,
+            String aviso,
+            Double latitude,
+            Double longitude,
+            String cep,
+            String bairro,
+            String cidade,
+            String uf
+    ) {}
 
     private record EmpresaRanqueada(
             EmpresaProximaResponse response,

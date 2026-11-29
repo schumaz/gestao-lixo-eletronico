@@ -21,6 +21,7 @@ import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoResponse;
 import com.residuos.lixoeletronico.dto.avaliacao.ResumoAvaliacaoResponse;
 import com.residuos.lixoeletronico.dto.empresa.ContatoDTO;
 import com.residuos.lixoeletronico.dto.empresa.EmpresaMapper;
+import com.residuos.lixoeletronico.dto.empresa.EmpresaProximaResponse;
 import com.residuos.lixoeletronico.dto.empresa.EmpresaResponse;
 import com.residuos.lixoeletronico.dto.empresa.EnderecoDTO;
 import com.residuos.lixoeletronico.dto.empresa.HorarioFuncionamentoDTO;
@@ -274,28 +275,28 @@ public class PerfilEmpresaController implements Initializable {
         }
 
         EnderecoDTO endereco = empresa.endereco();
+        String endFormatado = "";
         if (endereco != null) {
-            StringBuilder sb = new StringBuilder();
-            if (endereco.logradouro() != null) sb.append(endereco.logradouro());
-            if (endereco.numero() != null) sb.append(", ").append(
-                endereco.numero()
+            endFormatado = EmpresaProximaResponse.formatarEndereco(
+                    endereco.logradouro() != null ? endereco.logradouro().trim() : "",
+                    endereco.numero() != null ? endereco.numero().trim() : "",
+                    endereco.bairro() != null ? endereco.bairro().trim() : "",
+                    endereco.cidade() != null ? endereco.cidade().trim() : "",
+                    endereco.uf() != null ? endereco.uf().trim() : "",
+                    endereco.cep() != null ? endereco.cep().trim() : ""
             );
-            if (endereco.bairro() != null) sb.append(" - ").append(
-                endereco.bairro()
-            );
-            if (endereco.cidade() != null) sb.append(", ").append(
-                endereco.cidade()
-            );
-            if (endereco.uf() != null) sb.append(" - ").append(endereco.uf());
-            if (endereco.cep() != null) sb.append(", ").append(endereco.cep());
+        }
 
-            String endFormatado = sb.toString();
-            if (!endFormatado.isBlank()) {
-                if (lblEndereco != null) lblEndereco.setText(endFormatado);
-                if (lblListaEnderecos != null) lblListaEnderecos.setText(
-                    "• " + endFormatado
-                );
-            }
+        boolean possuiEnderecoValido = !endFormatado.isBlank()
+                && !"Endereço não cadastrado".equals(endFormatado)
+                && !"Endereço não informado".equals(endFormatado);
+
+        if (possuiEnderecoValido) {
+            if (lblEndereco != null) lblEndereco.setText(endFormatado);
+            if (lblListaEnderecos != null) lblListaEnderecos.setText("• " + endFormatado);
+        } else {
+            if (lblEndereco != null) lblEndereco.setText("Endereço não cadastrado");
+            if (lblListaEnderecos != null) lblListaEnderecos.setText("• Localização não informada pelo centro de coleta.");
         }
 
         formatarEstatisticasDescarte(empresa.totalKgDescartado());

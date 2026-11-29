@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.residuos.lixoeletronico.dto.empresa.BuscaEmpresasResponse;
 import com.residuos.lixoeletronico.dto.empresa.EmpresaProximaResponse;
 import com.residuos.lixoeletronico.model.Empresa;
 import com.residuos.lixoeletronico.service.EmpresaService;
@@ -42,6 +43,17 @@ public class EmpresaController {
     ) {
         return ResponseEntity.ok(
                 empresaService.filtrarEOrdenarEmpresas(usuarioId, nome, endereco)
+        );
+    }
+
+    @GetMapping("/busca")
+    public ResponseEntity<BuscaEmpresasResponse> buscarComStatusLocalizacao(
+            @RequestParam(required = false) Long usuarioId,
+            @RequestParam(required = false) String nome,
+            @RequestParam(required = false) String endereco
+    ) {
+        return ResponseEntity.ok(
+                empresaService.buscarEmpresasComStatus(usuarioId, nome, endereco)
         );
     }
 

@@ -3,14 +3,16 @@ package com.residuos.lixoeletronico.controller;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Stream;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.residuos.lixoeletronico.dto.empresa.BuscaEmpresasResponse;
 import com.residuos.lixoeletronico.dto.empresa.EmpresaProximaResponse;
 import com.residuos.lixoeletronico.dto.usuario.UsuarioResponse;
 import com.residuos.lixoeletronico.model.Empresa;
@@ -36,6 +38,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 
 @Component
@@ -131,36 +134,126 @@ public class PaginaInicialController {
         Long usuarioId = usuarioLogado != null ? usuarioLogado.id() : null;
         String termo = termoBusca != null ? termoBusca.trim() : "";
 
-        List<EmpresaProximaResponse> porNome = empresaService.filtrarEOrdenarEmpresas(usuarioId, termo, null);
-        List<EmpresaProximaResponse> porEndereco = termo.isEmpty()
-                ? List.of()
-                : empresaService.filtrarEOrdenarEmpresas(usuarioId, null, termo);
-
-        List<EmpresaProximaResponse> empresasExibidas = Stream
-                .concat(porNome.stream(), porEndereco.stream())
-                .distinct()
-                .toList();
-
         containerEmpresas.getChildren().clear();
 
-        if (empresasExibidas.isEmpty()) {
-            Label vazio = new Label("Nenhum ponto de coleta encontrado para o filtro informado.");
-            vazio.setFont(Font.font("Verdana", FontWeight.BOLD, 14));
-            vazio.setTextFill(Color.web("#334155"));
-            containerEmpresas.getChildren().add(vazio);
-            return;
-        }
+        try {
+            BuscaEmpresasResponse buscaNome = empresaService.buscarEmpresasComStatus(usuarioId, termo, null);
+            List<EmpresaProximaResponse> empresasExibidas;
 
-        if (lblInfoOrdenacao != null) {
-            String sufixo = usuarioId != null
-                    ? "ordenados pela distância em relação ao seu endereço"
-                    : "cadastrados no sistema";
-            lblInfoOrdenacao.setText(empresasExibidas.size() + " ponto(s) de coleta " + sufixo);
-        }
+            if (termo.isEmpty()) {
+                empresasExibidas = buscaNome.empresas();
+            } else {
+                BuscaEmpresasResponse buscaEndereco = empresaService.buscarEmpresasComStatus(usuarioId, null, termo);
+                Map<Long, EmpresaProximaResponse> unicas = new LinkedHashMap<>();
+                for (EmpresaProximaResponse emp : buscaNome.empresas()) {
+                    unicas.put(emp.id(), emp);
+                }
+                for (EmpresaProximaResponse emp : buscaEndereco.empresas()) {
+                    unicas.putIfAbsent(emp.id(), emp);
+                }
+                empresasExibidas = List.copyOf(unicas.values());
+            }
 
-        for (EmpresaProximaResponse empresa : empresasExibidas) {
-            containerEmpresas.getChildren().add(criarCartaoEmpresa(empresa));
+            // Estado vazio 1: nenhuma empresa cadastrada no banco de dados
+            if (buscaNome.totalCadastradas() == 0) {
+                atualizarBannerOrdenacao("Nenhum ponto de coleta cadastrado no sistema.", true);
+                containerEmpresas.getChildren().add(criarPainelEstado(
+                        "Nenhum ponto de coleta cadastrado",
+                        "Ainda não existem empresas receptoras registradas no sistema. Tente atualizar mais tarde.",
+                        "Atualizar lista",
+                        () -> carregarEmpresasDoBanco("")
+                ));
+                return;
+            }
+
+            // Estado vazio 2: empresas existem no banco, mas o filtro não encontrou resultados
+            if (empresasExibidas.isEmpty()) {
+                atualizarBannerOrdenacao(
+                        "0 resultados para \"" + termo + "\" (de " + buscaNome.totalCadastradas() + " pontos cadastrados).",
+                        true
+                );
+                containerEmpresas.getChildren().add(criarPainelEstado(
+                        "Nenhum ponto encontrado para o filtro",
+                        "Não encontramos pontos de coleta correspondentes a \"" + termo + "\". Verifique a ortografia ou limpe o filtro.",
+                        "Limpar filtro",
+                        () -> {
+                            if (txtFiltroEmpresa != null) {
+                                txtFiltroEmpresa.clear();
+                            }
+                            carregarEmpresasDoBanco("");
+                        }
+                ));
+                return;
+            }
+
+            // Aviso de localização do usuário indisponível / endereço incompleto
+            if (!buscaNome.localizacaoUsuarioDisponivel() && buscaNome.avisoLocalizacao() != null) {
+                atualizarBannerOrdenacao(
+                        buscaNome.avisoLocalizacao() + " (" + empresasExibidas.size() + " ponto(s) exibido(s))",
+                        true
+                );
+            } else {
+                atualizarBannerOrdenacao(
+                        empresasExibidas.size() + " ponto(s) de coleta ordenados pela proximidade com o seu endereço",
+                        false
+                );
+            }
+
+            for (EmpresaProximaResponse empresa : empresasExibidas) {
+                containerEmpresas.getChildren().add(criarCartaoEmpresa(empresa));
+            }
+        } catch (Exception ex) {
+            atualizarBannerOrdenacao("Falha ao consultar os pontos de coleta.", true);
+            containerEmpresas.getChildren().add(criarPainelEstado(
+                    "Erro ao carregar pontos de coleta",
+                    "Não foi possível conectar ao banco de dados ou calcular a localização neste momento.",
+                    "Tentar novamente",
+                    () -> carregarEmpresasDoBanco(termo)
+            ));
         }
+    }
+
+    private void atualizarBannerOrdenacao(String mensagem, boolean alerta) {
+        if (lblInfoOrdenacao == null) return;
+        lblInfoOrdenacao.setText(mensagem);
+        lblInfoOrdenacao.setTextFill(Color.web(alerta ? "#9A3412" : "#334155"));
+    }
+
+    private VBox criarPainelEstado(String titulo, String descricao, String textoBotao, Runnable acaoBotao) {
+        VBox painel = new VBox(14.0);
+        painel.setAlignment(Pos.CENTER);
+        painel.setMinWidth(420.0);
+        painel.setMaxWidth(520.0);
+        painel.setPadding(new Insets(28.0));
+        painel.setStyle(
+                "-fx-background-color: #f8fafc; " +
+                "-fx-border-color: #617987; " +
+                "-fx-border-width: 2; " +
+                "-fx-background-radius: 12; " +
+                "-fx-border-radius: 12;"
+        );
+
+        Label lblTitulo = new Label(titulo);
+        lblTitulo.setFont(Font.font("Verdana", FontWeight.BOLD, 16));
+        lblTitulo.setTextFill(Color.web("#1e293b"));
+        lblTitulo.setWrapText(true);
+        lblTitulo.setTextAlignment(TextAlignment.CENTER);
+
+        Label lblDesc = new Label(descricao);
+        lblDesc.setFont(Font.font("Verdana", 12.5));
+        lblDesc.setTextFill(Color.web("#475569"));
+        lblDesc.setWrapText(true);
+        lblDesc.setTextAlignment(TextAlignment.CENTER);
+
+        Button btnAcao = new Button(textoBotao);
+        btnAcao.setTextFill(Color.WHITE);
+        btnAcao.setFont(Font.font("Verdana", FontWeight.BOLD, 12));
+        btnAcao.setCursor(Cursor.HAND);
+        btnAcao.setStyle("-fx-background-color: #617987; -fx-background-radius: 6; -fx-padding: 9 18 9 18;");
+        btnAcao.setOnAction(e -> acaoBotao.run());
+
+        painel.getChildren().addAll(lblTitulo, lblDesc, btnAcao);
+        return painel;
     }
 
     private VBox criarCartaoEmpresa(EmpresaProximaResponse empresa) {
@@ -180,10 +273,11 @@ public class PaginaInicialController {
                 "-fx-effect: dropshadow(gaussian, rgba(48,66,58,0.22), 8, 0, 0, 3);"
         );
 
+        String corBadge = empresa.localizacaoDisponivel() ? "#618775" : "#64748B";
         Label lblDistancia = new Label(empresa.etiquetaProximidade());
         lblDistancia.setTextFill(Color.WHITE);
         lblDistancia.setFont(Font.font("Verdana", FontWeight.BOLD, 11));
-        lblDistancia.setStyle("-fx-background-color: #618775; -fx-background-radius: 12; -fx-padding: 4 10 4 10;");
+        lblDistancia.setStyle("-fx-background-color: " + corBadge + "; -fx-background-radius: 12; -fx-padding: 4 10 4 10;");
 
         Label lblNome = new Label(empresa.nome());
         lblNome.setTextFill(Color.web("#1e293b"));
@@ -191,7 +285,7 @@ public class PaginaInicialController {
         lblNome.setWrapText(true);
 
         Label lblEndereco = new Label(empresa.enderecoCompleto());
-        lblEndereco.setTextFill(Color.web("#334155"));
+        lblEndereco.setTextFill(Color.web(empresa.localizacaoDisponivel() ? "#334155" : "#64748B"));
         lblEndereco.setFont(Font.font("Verdana", 12));
         lblEndereco.setWrapText(true);
 

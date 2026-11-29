@@ -2,6 +2,7 @@ package com.residuos.lixoeletronico.dto.empresa;
 
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -30,12 +31,22 @@ public record EmpresaProximaResponse(
         List<String> materiaisAceitos,
         BigDecimal totalKgDescartado,
         Double distanciaKm,
-        String etiquetaProximidade
+        String etiquetaProximidade,
+        boolean localizacaoDisponivel
 ) {
     public static EmpresaProximaResponse fromEntity(
             Empresa empresa,
             Double distanciaKm,
             String etiquetaProximidade
+    ) {
+        return fromEntity(empresa, distanciaKm, etiquetaProximidade, distanciaKm != null);
+    }
+
+    public static EmpresaProximaResponse fromEntity(
+            Empresa empresa,
+            Double distanciaKm,
+            String etiquetaProximidade,
+            boolean localizacaoDisponivel
     ) {
         Endereco end = empresa.getEndereco();
         Contato cont = empresa.getContato();
@@ -82,7 +93,8 @@ public record EmpresaProximaResponse(
                 materiais,
                 totalKg,
                 distanciaKm,
-                etiquetaProximidade
+                etiquetaProximidade,
+                localizacaoDisponivel
         );
     }
 
@@ -94,29 +106,30 @@ public record EmpresaProximaResponse(
             String uf,
             String cep
     ) {
-        StringBuilder sb = new StringBuilder();
+        List<String> partes = new ArrayList<>();
+
         if (!logradouro.isBlank()) {
-            sb.append(logradouro);
-            if (!numero.isBlank()) {
-                sb.append(", ").append(numero);
-            }
+            partes.add(!numero.isBlank() ? logradouro + ", " + numero : logradouro);
+        } else if (!numero.isBlank()) {
+            partes.add("Nº " + numero);
         }
+
         if (!bairro.isBlank()) {
-            if (!sb.isEmpty()) sb.append(" - ");
-            sb.append(bairro);
+            partes.add(bairro);
         }
+
         if (!cidade.isBlank()) {
-            if (!sb.isEmpty()) sb.append(", ");
-            sb.append(cidade);
-            if (!uf.isBlank()) {
-                sb.append(" - ").append(uf);
-            }
+            partes.add(!uf.isBlank() ? cidade + " - " + uf : cidade);
+        } else if (!uf.isBlank()) {
+            partes.add(uf);
         }
+
+        String base = String.join(" - ", partes);
         if (!cep.isBlank()) {
-            if (!sb.isEmpty()) sb.append(" | CEP: ");
-            sb.append(cep);
+            return base.isBlank() ? "CEP: " + cep : base + " | CEP: " + cep;
         }
-        return sb.isEmpty() ? "Endereço não informado" : sb.toString();
+
+        return base.isBlank() ? "Endereço não cadastrado" : base;
     }
 
     private static String primeiroNaoVazio(String primeiro, String segundo) {
