@@ -9,15 +9,17 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+<<<<<<< Updated upstream
 import jakarta.persistence.UniqueConstraint;
+=======
+import java.time.Instant;
+import java.util.Objects;
+>>>>>>> Stashed changes
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
-import java.time.Instant;
-import java.util.Objects;
 
 @Entity
 @Table(
@@ -61,9 +63,34 @@ public class Avaliacao {
     @Column(name = "atualizado_em")
     private Instant atualizadoEm;
 
+<<<<<<< Updated upstream
     public Avaliacao(Empresa empresa, String nomeUsuario, Integer nota, String comentario) {
         validarNota(nota);
+=======
+    public Avaliacao(
+        Empresa empresa,
+        String nomeUsuario,
+        Integer nota,
+        String comentario
+    ) {
+        this(empresa, null, nomeUsuario, nota, comentario);
+    }
+
+    public Avaliacao(
+        Empresa empresa,
+        Usuario usuario,
+        String nomeUsuario,
+        Integer nota,
+        String comentario
+    ) {
+        if (nota == null || nota < 1 || nota > 5) {
+            throw new IllegalArgumentException(
+                "A nota deve estar entre 1 e 5."
+            );
+        }
+>>>>>>> Stashed changes
         this.empresa = empresa;
+        this.usuario = usuario;
         this.nomeUsuario = nomeUsuario;
         this.nota = nota;
         this.comentario = comentario;

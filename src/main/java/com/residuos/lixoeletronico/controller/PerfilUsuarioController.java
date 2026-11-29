@@ -1,5 +1,6 @@
 package com.residuos.lixoeletronico.controller;
 
+<<<<<<< Updated upstream
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -15,6 +16,8 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 
+=======
+>>>>>>> Stashed changes
 import com.residuos.lixoeletronico.config.UserSession;
 import com.residuos.lixoeletronico.dto.usuario.ItemHistoricoDTO;
 import com.residuos.lixoeletronico.model.Endereco;
@@ -23,8 +26,15 @@ import com.residuos.lixoeletronico.model.enums.CategoriaMaterial;
 import com.residuos.lixoeletronico.model.enums.StatusLote;
 import com.residuos.lixoeletronico.service.LoteResiduoService;
 import com.residuos.lixoeletronico.service.UsuarioService;
+<<<<<<< Updated upstream
 
 import javafx.collections.FXCollections;
+=======
+import java.io.IOException;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+>>>>>>> Stashed changes
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
@@ -42,10 +52,16 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
 
 @Component
 public class PerfilUsuarioController {
 
+<<<<<<< Updated upstream
     @FXML private ImageView imgFotoPerfil;
     @FXML private Label lblNome;
     @FXML private Label lblEndereco;
@@ -63,22 +79,64 @@ public class PerfilUsuarioController {
     @FXML private VBox containerHistorico;
     @FXML private Button btnSair;
     @FXML private Button btnVoltarPaginaInicial;
+=======
+    @FXML
+    private ImageView imgFotoPerfil;
+>>>>>>> Stashed changes
 
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    @FXML
+    private Label lblNome;
+
+    @FXML
+    private Label lblEndereco;
+
+    @FXML
+    private Label lblEmail;
+
+    @FXML
+    private Label lblTelefone;
+
+    @FXML
+    private Label lblUltimoDeposito;
+
+    @FXML
+    private Label lblMaterialMaisDescartado;
+
+    @FXML
+    private Label lblTotalKg;
+
+    @FXML
+    private VBox containerHistorico;
+
+    @FXML
+    private Button btnSair;
+
+    @FXML
+    private Button btnAvaliarCentro;
+
+    private static final DateTimeFormatter DATE_FORMATTER =
+        DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final UsuarioService usuarioService;
     private final LoteResiduoService loteResiduoService;
     private final UserSession userSession;
     private final ApplicationContext applicationContext;
     private Long usuarioIdAtual;
+<<<<<<< Updated upstream
     private static final Logger LOGGER = LoggerFactory.getLogger(PerfilUsuarioController.class);
+=======
+    private String nomeUsuarioAtual;
+    private static final Logger LOGGER = LoggerFactory.getLogger(
+        PerfilUsuarioController.class
+    );
+>>>>>>> Stashed changes
 
     @Autowired
     public PerfilUsuarioController(
-            UsuarioService usuarioService,
-            LoteResiduoService loteResiduoService,
-            UserSession userSession,
-            ApplicationContext applicationContext
+        UsuarioService usuarioService,
+        LoteResiduoService loteResiduoService,
+        UserSession userSession,
+        ApplicationContext applicationContext
     ) {
         this.usuarioService = usuarioService;
         this.loteResiduoService = loteResiduoService;
@@ -87,13 +145,14 @@ public class PerfilUsuarioController {
     }
 
     public PerfilUsuarioController(
-            UsuarioService usuarioService,
-            LoteResiduoService loteResiduoService
+        UsuarioService usuarioService,
+        LoteResiduoService loteResiduoService
     ) {
         this(usuarioService, loteResiduoService, null, null);
     }
 
     @FXML
+<<<<<<< Updated upstream
     public void initialize() {
         configurarFiltrosHistorico();
     }
@@ -150,6 +209,9 @@ public class PerfilUsuarioController {
             LOGGER.error("Erro ao voltar para a página inicial", e);
         }
     }
+=======
+    public void initialize() {}
+>>>>>>> Stashed changes
 
     @FXML
     public void handleLogout() {
@@ -158,52 +220,117 @@ public class PerfilUsuarioController {
         }
 
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/login.fxml"));
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/fxml/login.fxml")
+            );
             if (applicationContext != null) {
                 loader.setControllerFactory(applicationContext::getBean);
             }
             Parent root = loader.load();
 
-            Stage stage = (Stage) (btnSair != null && btnSair.getScene() != null
+            Stage stage = (Stage) (
+                btnSair != null && btnSair.getScene() != null
                     ? btnSair.getScene().getWindow()
-                    : lblNome.getScene().getWindow());
+                    : lblNome.getScene().getWindow()
+            );
 
             stage.setScene(new Scene(root, 800, 600));
             stage.setTitle("Login - Gestão de Lixo Eletrônico");
             stage.centerOnScreen();
         } catch (IOException e) {
-            LOGGER.error("Erro ao carregar a tela de login ao encerrar sessão", e);
+            LOGGER.error(
+                "Erro ao carregar a tela de login ao encerrar sessão",
+                e
+            );
+        }
+    }
+
+    @FXML
+    public void handleAbrirAvaliacaoCentro() {
+        Long usuarioId =
+            usuarioIdAtual != null
+                ? usuarioIdAtual
+                : userSession != null && userSession.getUsuarioLogado() != null
+                  ? userSession.getUsuarioLogado().id()
+                  : null;
+        String nomeUsuario =
+            nomeUsuarioAtual != null
+                ? nomeUsuarioAtual
+                : userSession != null && userSession.getUsuarioLogado() != null
+                  ? userSession.getUsuarioLogado().nome()
+                  : null;
+
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/fxml/AvaliarCentro.fxml")
+            );
+            if (applicationContext != null) {
+                loader.setControllerFactory(applicationContext::getBean);
+            }
+            Parent root = loader.load();
+
+            AvaliarCentroController avaliarController = loader.getController();
+            if (usuarioId != null) {
+                avaliarController.carregarDados(usuarioId, nomeUsuario);
+            }
+
+            Stage stage = (Stage) (
+                btnAvaliarCentro != null && btnAvaliarCentro.getScene() != null
+                    ? btnAvaliarCentro.getScene().getWindow()
+                    : lblNome.getScene().getWindow()
+            );
+
+            stage.setScene(new Scene(root));
+            stage.setTitle(
+                "Avaliar Centro de Coleta - Gestão de Lixo Eletrônico"
+            );
+            stage.centerOnScreen();
+        } catch (IOException e) {
+            LOGGER.error(
+                "Erro ao abrir a tela de avaliação do centro de coleta",
+                e
+            );
         }
     }
 
     public void carregarPerfil(Long usuarioId) {
         this.usuarioIdAtual = usuarioId;
+<<<<<<< Updated upstream
         limparCamposFiltro();
+=======
+>>>>>>> Stashed changes
         Usuario usuario = usuarioService.buscarPorId(usuarioId);
-        List<ItemHistoricoDTO> historico = loteResiduoService.listarHistoricoPorUsuario(usuarioId);
+        this.nomeUsuarioAtual = usuario.getNome();
+        List<ItemHistoricoDTO> historico =
+            loteResiduoService.listarHistoricoPorUsuario(usuarioId);
 
         double totalKg = loteResiduoService.calcularTotalKg(historico);
-        String materialMaisDescartado = loteResiduoService.obterMaterialMaisDescartado(historico);
+        String materialMaisDescartado =
+            loteResiduoService.obterMaterialMaisDescartado(historico);
 
         String ultimoDepositoInfo = null;
         if (!historico.isEmpty()) {
             ItemHistoricoDTO ultimo = historico.get(0);
-            String data = ultimo.dataDescarte() != null ? ultimo.dataDescarte().format(DATE_FORMATTER) : "";
-            ultimoDepositoInfo = data + " (" + ultimo.nomeEmpresaDestino() + ")";
+            String data =
+                ultimo.dataDescarte() != null
+                    ? ultimo.dataDescarte().format(DATE_FORMATTER)
+                    : "";
+            ultimoDepositoInfo =
+                data + " (" + ultimo.nomeEmpresaDestino() + ")";
         }
 
         String enderecoFormatado = formatarEndereco(usuario.getEndereco());
 
         preencherDadosPerfil(
-                usuario.getNome(),
-                enderecoFormatado,
-                usuario.getEmail(),
-                usuario.getTelefone(),
-                usuario.getUrlFoto(),
-                ultimoDepositoInfo,
-                materialMaisDescartado,
-                totalKg,
-                historico
+            usuario.getNome(),
+            enderecoFormatado,
+            usuario.getEmail(),
+            usuario.getTelefone(),
+            usuario.getUrlFoto(),
+            ultimoDepositoInfo,
+            materialMaisDescartado,
+            totalKg,
+            historico
         );
     }
 
@@ -290,46 +417,59 @@ public class PerfilUsuarioController {
         if (end == null) {
             return "Não informado";
         }
-        return String.format("%s, %s - %s, %s - %s",
-                end.getLogradouro(), end.getNumero(), end.getBairro(), end.getCidade(), end.getUf());
+        return String.format(
+            "%s, %s - %s, %s - %s",
+            end.getLogradouro(),
+            end.getNumero(),
+            end.getBairro(),
+            end.getCidade(),
+            end.getUf()
+        );
     }
 
     public void preencherDadosPerfil(
-            String nome,
-            String endereco,
-            String email,
-            String telefone,
-            String urlFoto,
-            String ultimoDepositoInfo,
-            String materialMaisDescartado,
-            double totalKgDescartado,
-            List<ItemHistoricoDTO> historico
+        String nome,
+        String endereco,
+        String email,
+        String telefone,
+        String urlFoto,
+        String ultimoDepositoInfo,
+        String materialMaisDescartado,
+        double totalKgDescartado,
+        List<ItemHistoricoDTO> historico
     ) {
         lblNome.setText(nome != null ? nome : "Usuário");
-        lblEndereco.setText("📍 Endereço: " + (endereco != null ? endereco : "Não informado"));
-        lblEmail.setText("✉ Email: " + (email != null ? email : "Não informado"));
-        lblTelefone.setText("📞 Telefone: " + (telefone != null ? telefone : "Não informado"));
+        lblEndereco.setText(
+            "📍 Endereço: " + (endereco != null ? endereco : "Não informado")
+        );
+        lblEmail.setText(
+            "✉ Email: " + (email != null ? email : "Não informado")
+        );
+        lblTelefone.setText(
+            "📞 Telefone: " + (telefone != null ? telefone : "Não informado")
+        );
 
         if (urlFoto != null && !urlFoto.isBlank()) {
             try {
                 imgFotoPerfil.setImage(new Image(urlFoto, true));
-            } catch (Exception ignored) {
-            }
+            } catch (Exception ignored) {}
         }
 
         lblUltimoDeposito.setText(
-                ultimoDepositoInfo != null && !ultimoDepositoInfo.isBlank()
-                        ? ultimoDepositoInfo
-                        : "Nenhum depósito registrado"
+            ultimoDepositoInfo != null && !ultimoDepositoInfo.isBlank()
+                ? ultimoDepositoInfo
+                : "Nenhum depósito registrado"
         );
 
         lblMaterialMaisDescartado.setText(
-                materialMaisDescartado != null && !materialMaisDescartado.isBlank()
-                        ? materialMaisDescartado
-                        : "-"
+            materialMaisDescartado != null && !materialMaisDescartado.isBlank()
+                ? materialMaisDescartado
+                : "-"
         );
 
-        lblTotalKg.setText(String.format(Locale.US, "%.1f kg", totalKgDescartado));
+        lblTotalKg.setText(
+            String.format(Locale.US, "%.1f kg", totalKgDescartado)
+        );
 
         renderizarHistorico(historico);
     }
@@ -343,9 +483,13 @@ public class PerfilUsuarioController {
 
         if (historico == null || historico.isEmpty()) {
             Label lblVazio = new Label(
+<<<<<<< Updated upstream
                     filtrado
                             ? "Nenhum descarte encontrado para os filtros selecionados."
                             : "Nenhum descarte registrado no histórico."
+=======
+                "Nenhum descarte registrado no histórico."
+>>>>>>> Stashed changes
             );
             lblVazio.setStyle("-fx-text-fill: #6b7280; -fx-font-size: 13px;");
             containerHistorico.getChildren().add(lblVazio);
@@ -360,7 +504,7 @@ public class PerfilUsuarioController {
     private VBox criarCardHistorico(ItemHistoricoDTO item) {
         VBox card = new VBox(6);
         card.setStyle(
-                "-fx-background-color: #f9fafb; " +
+            "-fx-background-color: #f9fafb; " +
                 "-fx-padding: 12; " +
                 "-fx-background-radius: 8; " +
                 "-fx-border-color: #e5e7eb; " +
@@ -371,17 +515,28 @@ public class PerfilUsuarioController {
         topo.setAlignment(Pos.CENTER_LEFT);
 
         Label lblMaterial = new Label(item.material());
-        lblMaterial.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #111827;");
+        lblMaterial.setStyle(
+            "-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #111827;"
+        );
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
+<<<<<<< Updated upstream
         Label lblStatus = criarBadgeStatus(item.status());
 
         Label lblPeso = new Label(String.format(Locale.US, "%.2f kg", item.pesoKg()));
         lblPeso.setStyle(
                 "-fx-background-color: #f3f4f6; " +
                 "-fx-text-fill: #1f2937; " +
+=======
+        Label lblPeso = new Label(
+            String.format(Locale.US, "%.2f kg", item.pesoKg())
+        );
+        lblPeso.setStyle(
+            "-fx-background-color: #dcfce7; " +
+                "-fx-text-fill: #166534; " +
+>>>>>>> Stashed changes
                 "-fx-font-weight: bold; " +
                 "-fx-font-size: 11px; " +
                 "-fx-padding: 3 8; " +
@@ -399,7 +554,10 @@ public class PerfilUsuarioController {
         Region spacerRodape = new Region();
         HBox.setHgrow(spacerRodape, Priority.ALWAYS);
 
-        String dataFormatada = item.dataDescarte() != null ? item.dataDescarte().format(DATE_FORMATTER) : "";
+        String dataFormatada =
+            item.dataDescarte() != null
+                ? item.dataDescarte().format(DATE_FORMATTER)
+                : "";
         Label lblData = new Label(dataFormatada);
         lblData.setStyle("-fx-font-size: 11px; -fx-text-fill: #6b7280;");
 
@@ -408,6 +566,7 @@ public class PerfilUsuarioController {
         card.getChildren().addAll(topo, rodape);
         return card;
     }
+<<<<<<< Updated upstream
 
     private Label criarBadgeStatus(StatusLote status) {
         Label badge = new Label(formatarStatus(status));
@@ -454,3 +613,6 @@ public class PerfilUsuarioController {
         };
     }
 }
+=======
+}
+>>>>>>> Stashed changes

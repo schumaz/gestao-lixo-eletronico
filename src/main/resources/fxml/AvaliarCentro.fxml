@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefHeight="720.0" prefWidth="1000.0" style="-fx-background-color: #FFFFFF;"
+      xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.residuos.lixoeletronico.controller.AvaliarCentroController">
+   <children>
+      <!-- HEADER -->
+      <HBox alignment="CENTER_LEFT" prefHeight="70.0" spacing="12.0"
+            style="-fx-border-color: #EAEAEA; -fx-border-width: 0 0 1 0; -fx-padding: 10 50 10 50;">
+         <children>
+            <VBox alignment="CENTER_LEFT" spacing="2.0">
+               <children>
+                  <Label fx:id="lblTituloTela"
+                         style="-fx-text-fill: #0B1B4F; -fx-font-size: 22px; -fx-font-weight: bold;"
+                         text="Avaliar Centro de Coleta" />
+                  <Label fx:id="lblNomeUsuarioHeader"
+                         style="-fx-text-fill: #2E7D32; -fx-font-size: 12px; -fx-font-weight: bold;"
+                         text="Usuário autenticado" />
+               </children>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="btnVoltarPerfil" mnemonicParsing="false" onAction="#handleVoltarPerfil"
+                    style="-fx-background-color: #617987; -fx-text-fill: #FFFFFF; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-weight: bold; -fx-padding: 8 16 8 16;"
+                    text="Voltar ao Perfil" />
+         </children>
+      </HBox>
+
+      <!-- CONTEÚDO PRINCIPAL -->
+      <HBox alignment="TOP_LEFT" spacing="35.0" style="-fx-padding: 25 50 25 50;" VBox.vgrow="ALWAYS">
+         <children>
+            <!-- COLUNA ESQUERDA: FORMULÁRIO DE AVALIAÇÃO -->
+            <VBox prefWidth="450.0" spacing="14.0"
+                  style="-fx-background-color: #F9FAFB; -fx-border-color: #E0E4E8; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 22;"
+                  HBox.hgrow="ALWAYS">
+               <children>
+                  <Label style="-fx-text-fill: #2E7D32; -fx-font-weight: bold; -fx-font-size: 11px;"
+                         text="SUA AVALIAÇÃO" />
+                  <Label style="-fx-text-fill: #0B1B4F; -fx-font-size: 18px; -fx-font-weight: bold;"
+                         text="Deixe uma nota para o local visitado" />
+
+                  <VBox spacing="5.0">
+                     <children>
+                        <Label style="-fx-text-fill: #0B1B4F; -fx-font-size: 12px; -fx-font-weight: bold;"
+                               text="Centro de coleta que recepcionou seus resíduos *" />
+                        <ComboBox fx:id="cbCentroColeta" maxWidth="1.7976931348623157E308"
+                                  promptText="Selecione um centro visitado" />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="6.0">
+                     <children>
+                        <Label style="-fx-text-fill: #0B1B4F; -fx-font-size: 12px; -fx-font-weight: bold;"
+                               text="Nota (1 a 5 estrelas) *" />
+                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                           <children>
+                              <Button fx:id="btnEstrela1" mnemonicParsing="false" onAction="#handleSelecionarEstrela1"
+                                      style="-fx-background-color: transparent; -fx-font-size: 24px; -fx-cursor: hand; -fx-padding: 0 4 0 4; -fx-text-fill: #CBD5E1;"
+                                      text="☆" />
+                              <Button fx:id="btnEstrela2" mnemonicParsing="false" onAction="#handleSelecionarEstrela2"
+                                      style="-fx-background-color: transparent; -fx-font-size: 24px; -fx-cursor: hand; -fx-padding: 0 4 0 4; -fx-text-fill: #CBD5E1;"
+                                      text="☆" />
+                              <Button fx:id="btnEstrela3" mnemonicParsing="false" onAction="#handleSelecionarEstrela3"
+                                      style="-fx-background-color: transparent; -fx-font-size: 24px; -fx-cursor: hand; -fx-padding: 0 4 0 4; -fx-text-fill: #CBD5E1;"
+                                      text="☆" />
+                              <Button fx:id="btnEstrela4" mnemonicParsing="false" onAction="#handleSelecionarEstrela4"
+                                      style="-fx-background-color: transparent; -fx-font-size: 24px; -fx-cursor: hand; -fx-padding: 0 4 0 4; -fx-text-fill: #CBD5E1;"
+                                      text="☆" />
+                              <Button fx:id="btnEstrela5" mnemonicParsing="false" onAction="#handleSelecionarEstrela5"
+                                      style="-fx-background-color: transparent; -fx-font-size: 24px; -fx-cursor: hand; -fx-padding: 0 4 0 4; -fx-text-fill: #CBD5E1;"
+                                      text="☆" />
+                              <Label fx:id="lblNotaSelecionada"
+                                     style="-fx-text-fill: #475569; -fx-font-size: 12px; -fx-font-weight: bold;"
+                                     text="Selecione uma nota" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="5.0" VBox.vgrow="ALWAYS">
+                     <children>
+                        <Label style="-fx-text-fill: #0B1B4F; -fx-font-size: 12px; -fx-font-weight: bold;"
+                               text="Comentário (opcional)" />
+                        <TextArea fx:id="txtComentario" prefRowCount="5" wrapText="true"
+                                  promptText="Conte como foi a organização, o atendimento e a confiabilidade do local..."
+                                  style="-fx-border-color: #CFD8DC; -fx-border-radius: 6; -fx-background-radius: 6;" />
+                     </children>
+                  </VBox>
+
+                  <Label fx:id="lblMensagem" minHeight="32.0"
+                         style="-fx-font-size: 12px; -fx-font-weight: bold;" wrapText="true" />
+
+                  <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                     <children>
+                        <Button fx:id="btnLimpar" mnemonicParsing="false" onAction="#handleLimpar"
+                                style="-fx-background-color: #ECEFF1; -fx-text-fill: #37474F; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-weight: bold; -fx-padding: 9 16 9 16;"
+                                text="Limpar" />
+                        <Button fx:id="btnEnviarAvaliacao" mnemonicParsing="false" onAction="#handleEnviarAvaliacao"
+                                style="-fx-background-color: #2E7D32; -fx-text-fill: #FFFFFF; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-weight: bold; -fx-padding: 9 18 9 18;"
+                                text="Enviar Avaliação" />
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+
+            <!-- COLUNA DIREITA: NOTA ATUAL DO CENTRO E LISTA DE CENTROS VISITADOS -->
+            <VBox prefWidth="440.0" spacing="14.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <VBox spacing="6.0"
+                        style="-fx-background-color: #080D30; -fx-background-radius: 8; -fx-padding: 18;">
+                     <children>
+                        <Label style="-fx-text-fill: #64B5F6; -fx-font-size: 11px; -fx-font-weight: bold;"
+                               text="REPUTAÇÃO DO CENTRO SELECIONADO" />
+                        <Label fx:id="lblNomeCentroResumo"
+                               style="-fx-text-fill: #FFFFFF; -fx-font-size: 16px; -fx-font-weight: bold;"
+                               text="Selecione um centro de coleta" />
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                           <children>
+                              <Label fx:id="lblMediaCentro"
+                                     style="-fx-text-fill: #FFFFFF; -fx-font-size: 26px; -fx-font-weight: bold;"
+                                     text="--" />
+                              <Label fx:id="lblEstrelasCentro"
+                                     style="-fx-text-fill: #F59E0B; -fx-font-size: 18px; -fx-font-weight: bold;"
+                                     text="☆☆☆☆☆" />
+                              <Label fx:id="lblTotalAvaliacoesCentro"
+                                     style="-fx-text-fill: #CBD5E1; -fx-font-size: 12px;"
+                                     text="(0 avaliações)" />
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+
+                  <Label style="-fx-text-fill: #0B1B4F; -fx-font-size: 16px; -fx-font-weight: bold;"
+                         text="Centros que Recepcionaram seus Resíduos" />
+
+                  <TableView fx:id="tblCentrosVisitados" VBox.vgrow="ALWAYS">
+                     <columns>
+                        <TableColumn fx:id="colCentro" prefWidth="210.0" text="Centro de Coleta" />
+                        <TableColumn fx:id="colRecepcoes" prefWidth="90.0" text="Recepções" />
+                        <TableColumn fx:id="colStatus" prefWidth="130.0" text="Avaliação" />
+                     </columns>
+                     <placeholder>
+                        <Label style="-fx-text-fill: #78909C;"
+                               text="Nenhum centro recepcionou seus resíduos até o momento." wrapText="true" />
+                     </placeholder>
+                  </TableView>
+               </children>
+            </VBox>
+         </children>
+      </HBox>
+   </children>
+</VBox>
