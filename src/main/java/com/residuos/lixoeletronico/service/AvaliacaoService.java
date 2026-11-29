@@ -1,5 +1,18 @@
 package com.residuos.lixoeletronico.service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
 import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoCreateRequest;
 import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoMapper;
 import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoResponse;
@@ -12,16 +25,6 @@ import com.residuos.lixoeletronico.repository.AvaliacaoRepository;
 import com.residuos.lixoeletronico.repository.EmpresaRepository;
 import com.residuos.lixoeletronico.repository.LoteResiduoRepository;
 import com.residuos.lixoeletronico.repository.UsuarioRepository;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AvaliacaoService {
@@ -39,6 +42,7 @@ public class AvaliacaoService {
         this(avaliacaoRepository, empresaRepository, usuarioRepository, null);
     }
 
+    @Autowired
     public AvaliacaoService(
         AvaliacaoRepository avaliacaoRepository,
         EmpresaRepository empresaRepository,

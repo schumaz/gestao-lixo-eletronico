@@ -1,18 +1,6 @@
 package com.residuos.lixoeletronico.controller;
 
-<<<<<<< Updated upstream
 import java.lang.reflect.Method;
-=======
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
-import com.residuos.lixoeletronico.config.UserSession;
-import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoResponse;
-import com.residuos.lixoeletronico.dto.avaliacao.ResumoAvaliacaoResponse;
-import com.residuos.lixoeletronico.dto.empresa.EmpresaResponse;
-import com.residuos.lixoeletronico.model.enums.CategoriaMaterial;
-import com.residuos.lixoeletronico.service.AvaliacaoService;
->>>>>>> Stashed changes
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -20,7 +8,6 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-<<<<<<< Updated upstream
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -52,17 +39,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.layout.VBox;
-=======
-import javafx.application.Platform;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.control.Label;
-import javafx.scene.layout.VBox;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.context.ApplicationContext;
->>>>>>> Stashed changes
 
 class PerfilEmpresaControllerTest {
 
@@ -281,17 +257,28 @@ class PerfilEmpresaControllerTest {
     }
 
     @Test
-    @DisplayName("Deve exibir 'Registrar Entrega', 'Voltar à Página Inicial', formulário visível e estrelas vazias para usuário conectado")
+    @DisplayName(
+        "Deve exibir 'Registrar Entrega', 'Voltar à Página Inicial', formulário visível e estrelas vazias para usuário conectado"
+    )
     void deveConfigurarTelaParaUsuarioConectado() throws Exception {
         ApplicationContext appContext = mock(ApplicationContext.class);
         AvaliacaoService avaliacaoService = mock(AvaliacaoService.class);
         UserSession userSession = new UserSession();
-        configurarUsuarioNaSessao(userSession, criarUsuario(10L, "Gianluca", "gianluca@ufu.br", "34999998888"));
+        configurarUsuarioNaSessao(
+            userSession,
+            criarUsuario(10L, "Gianluca", "gianluca@ufu.br", "34999998888")
+        );
 
-        PerfilEmpresaController controller = new PerfilEmpresaController(userSession, appContext, avaliacaoService);
+        PerfilEmpresaController controller = new PerfilEmpresaController(
+            userSession,
+            appContext,
+            avaliacaoService
+        );
 
         Parent root = executarNoJavaFx(() -> {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/PerfilEmpresa.fxml"));
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/fxml/PerfilEmpresa.fxml")
+            );
             loader.setControllerFactory(clazz -> controller);
             Parent loaded = loader.load();
             controller.preencherDadosPerfil(criarEmpresa(1L));
@@ -318,39 +305,71 @@ class PerfilEmpresaControllerTest {
     }
 
     @Test
-    @DisplayName("Deve enviar avaliação do usuário logado e atualizar resumo do banco")
+    @DisplayName(
+        "Deve enviar avaliação do usuário logado e atualizar resumo do banco"
+    )
     void deveEnviarAvaliacaoEAtualizarResumo() throws Exception {
         ApplicationContext appContext = mock(ApplicationContext.class);
         AvaliacaoService avaliacaoService = mock(AvaliacaoService.class);
         UserSession userSession = new UserSession();
-        configurarUsuarioNaSessao(userSession, criarUsuario(10L, "Gianluca", "gianluca@ufu.br", "34999998888"));
+        configurarUsuarioNaSessao(
+            userSession,
+            criarUsuario(10L, "Gianluca", "gianluca@ufu.br", "34999998888")
+        );
 
-        AvaliacaoResponse resposta = new AvaliacaoResponse(20L, 1L, "Gianluca", 4, "Ótima coleta", Instant.now());
-        when(avaliacaoService.registrarAvaliacao(eq(1L), any(AvaliacaoCreateRequest.class))).thenReturn(resposta);
-        when(avaliacaoService.obterResumoAvaliacoes(1L))
-                .thenReturn(new ResumoAvaliacaoResponse(1L, 4.0, 1L, List.of(resposta)));
+        AvaliacaoResponse resposta = new AvaliacaoResponse(
+            20L,
+            1L,
+            10L,
+            "Gianluca",
+            4,
+            "Ótima coleta",
+            Instant.now()
+        );
+        when(
+            avaliacaoService.registrarAvaliacao(
+                eq(1L),
+                any(AvaliacaoCreateRequest.class)
+            )
+        ).thenReturn(resposta);
+        when(avaliacaoService.obterResumoAvaliacoes(1L)).thenReturn(
+            new ResumoAvaliacaoResponse(1L, 4.0, 1L, List.of(resposta))
+        );
 
-        PerfilEmpresaController controller = new PerfilEmpresaController(userSession, appContext, avaliacaoService);
+        PerfilEmpresaController controller = new PerfilEmpresaController(
+            userSession,
+            appContext,
+            avaliacaoService
+        );
 
         Parent root = executarNoJavaFx(() -> {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/PerfilEmpresa.fxml"));
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/fxml/PerfilEmpresa.fxml")
+            );
             loader.setControllerFactory(clazz -> controller);
             Parent loaded = loader.load();
             controller.preencherDadosPerfil(criarEmpresa(1L));
             controller.handleSelecionarEstrela4();
-            TextArea txtComentario = (TextArea) loaded.lookup("#txtComentarioAvaliacao");
+            TextArea txtComentario = (TextArea) loaded.lookup(
+                "#txtComentarioAvaliacao"
+            );
             txtComentario.setText("Ótima coleta");
             controller.handleEnviarAvaliacao();
             return loaded;
         });
 
-        verify(avaliacaoService).registrarAvaliacao(1L, new AvaliacaoCreateRequest(10L, 4, "Ótima coleta"));
+        verify(avaliacaoService).registrarAvaliacao(
+            1L,
+            new AvaliacaoCreateRequest(10L, 4, "Ótima coleta")
+        );
 
         executarNoJavaFx(() -> {
             Label lblNota = (Label) root.lookup("#lblNotaMedia");
             Label lblTotal = (Label) root.lookup("#lblTotalAvaliacoes");
             Button est4 = (Button) root.lookup("#btnEstrela4");
-            TextArea txtComentario = (TextArea) root.lookup("#txtComentarioAvaliacao");
+            TextArea txtComentario = (TextArea) root.lookup(
+                "#txtComentarioAvaliacao"
+            );
 
             assertEquals("4.0 / 5.0", lblNota.getText());
             assertEquals("(1 avaliação)", lblTotal.getText());
@@ -360,14 +379,28 @@ class PerfilEmpresaControllerTest {
         });
     }
 
-    private static UsuarioResponse criarUsuario(Long id, String nome, String email, String telefone) {
+    private static UsuarioResponse criarUsuario(
+        Long id,
+        String nome,
+        String email,
+        String telefone
+    ) {
         return new UsuarioResponse(id, nome, email, telefone, null, null);
     }
 
-    private static void configurarUsuarioNaSessao(UserSession session, UsuarioResponse usuario) {
+    private static void configurarUsuarioNaSessao(
+        UserSession session,
+        UsuarioResponse usuario
+    ) {
         for (Method m : session.getClass().getMethods()) {
-            if (m.getParameterCount() == 1 && m.getParameterTypes()[0].isAssignableFrom(UsuarioResponse.class)
-                    && (m.getName().toLowerCase().contains("usuario") || m.getName().toLowerCase().contains("login"))) {
+            if (
+                m.getParameterCount() == 1
+                && m.getParameterTypes()[0].isAssignableFrom(
+                    UsuarioResponse.class
+                )
+                && (m.getName().toLowerCase().contains("usuario")
+                    || m.getName().toLowerCase().contains("login"))
+            ) {
                 try {
                     m.invoke(session, usuario);
                     return;
@@ -375,7 +408,9 @@ class PerfilEmpresaControllerTest {
                 }
             }
         }
-        throw new IllegalStateException("Método de sessão para usuário não encontrado em UserSession");
+        throw new IllegalStateException(
+            "Método de sessão para usuário não encontrado em UserSession"
+        );
     }
 
     private static EmpresaResponse criarEmpresa(Long id) {

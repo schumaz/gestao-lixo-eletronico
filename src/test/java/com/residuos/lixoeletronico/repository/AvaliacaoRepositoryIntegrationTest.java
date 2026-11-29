@@ -1,6 +1,21 @@
 package com.residuos.lixoeletronico.repository;
 
-import static org.junit.jupiter.api.Assertions.*;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoCreateRequest;
 import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoResponse;
@@ -9,23 +24,10 @@ import com.residuos.lixoeletronico.dto.avaliacao.ResumoAvaliacaoResponse;
 import com.residuos.lixoeletronico.dto.lote.LoteResiduoCreateRequest;
 import com.residuos.lixoeletronico.model.Empresa;
 import com.residuos.lixoeletronico.model.Usuario;
-<<<<<<< Updated upstream
-=======
 import com.residuos.lixoeletronico.model.enums.CategoriaMaterial;
 import com.residuos.lixoeletronico.model.enums.UrgenciaDescarte;
->>>>>>> Stashed changes
 import com.residuos.lixoeletronico.service.AvaliacaoService;
 import com.residuos.lixoeletronico.service.LoteResiduoService;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpStatus;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @SpringBootTest
 @Transactional
@@ -59,24 +61,6 @@ class AvaliacaoRepositoryIntegrationTest {
                 "visitado@ecocentro.com"
             )
         );
-<<<<<<< Updated upstream
-        Long empresaId = empresa.getId();
-
-        Usuario joao = salvarUsuario("João Silva", "joao@exemplo.com");
-        Usuario maria = salvarUsuario("Maria Souza", "maria@exemplo.com");
-        Usuario pedro = salvarUsuario("Pedro Santos", "pedro@exemplo.com");
-        AvaliacaoResponse r1 = avaliacaoService.registrarAvaliacao(
-                empresaId,
-                new AvaliacaoCreateRequest(joao.getId(), 5, "Excelente organização!")
-        );
-        AvaliacaoResponse r2 = avaliacaoService.registrarAvaliacao(
-                empresaId,
-                new AvaliacaoCreateRequest(maria.getId(), 4, "Bom atendimento.")
-        );
-        AvaliacaoResponse r3 = avaliacaoService.registrarAvaliacao(
-                empresaId,
-                new AvaliacaoCreateRequest(pedro.getId(), 5, "Muito confiável.")
-=======
         Empresa centroNaoVisitado = empresaRepository.save(
             new Empresa(
                 null,
@@ -84,13 +68,11 @@ class AvaliacaoRepositoryIntegrationTest {
                 "senha123",
                 "naovisitado@ecocentro.com"
             )
->>>>>>> Stashed changes
         );
 
-        Usuario joao = criarUsuario("João Silva", "joao.aval@email.com");
-        Usuario maria = criarUsuario("Maria Souza", "maria.aval@email.com");
+        Usuario joao = salvarUsuario("João Silva", "joao.aval@email.com");
+        Usuario maria = salvarUsuario("Maria Souza", "maria.aval@email.com");
 
-        // Apenas centroRecepcionador recebe lotes de João e Maria
         loteResiduoService.registrarRecepcao(
             centroRecepcionador.getId(),
             new LoteResiduoCreateRequest(
@@ -118,22 +100,6 @@ class AvaliacaoRepositoryIntegrationTest {
             )
         );
 
-<<<<<<< Updated upstream
-        AvaliacaoResponse atualizada = avaliacaoService.registrarAvaliacao(
-                empresaId,
-                new AvaliacaoCreateRequest(joao.getId(), 2, "Atualizada")
-        );
-        assertEquals(r1.id(), atualizada.id());
-        assertEquals(2, atualizada.nota());
-        assertEquals(3L, avaliacaoRepository.countByEmpresaId(empresaId));
-
-        ResumoAvaliacaoResponse resumo = avaliacaoService.obterResumoAvaliacoes(empresaId);
-        assertEquals(3L, resumo.totalAvaliacoes());
-        assertEquals(3.7, resumo.mediaNota());
-        assertEquals(3, resumo.avaliacoes().size());
-        assertEquals("Pedro Santos", resumo.avaliacoes().get(0).nomeUsuario());
-=======
-        // 1. Centros avaliáveis de João deve conter apenas centroRecepcionador (ainda não avaliado)
         List<CentroAvaliavelResponse> antesDeAvaliar =
             avaliacaoService.listarCentrosAvaliaveisPorUsuario(joao.getId());
         assertEquals(1, antesDeAvaliar.size());
@@ -143,7 +109,6 @@ class AvaliacaoRepositoryIntegrationTest {
         );
         assertFalse(antesDeAvaliar.get(0).jaAvaliado());
 
-        // 2. João tenta avaliar centro que nunca o recepcionou -> 403 Forbidden
         ResponseStatusException forbiddenEx = assertThrows(
             ResponseStatusException.class,
             () ->
@@ -154,7 +119,6 @@ class AvaliacaoRepositoryIntegrationTest {
         );
         assertEquals(HttpStatus.FORBIDDEN, forbiddenEx.getStatusCode());
 
-        // 3. João e Maria avaliam centroRecepcionador -> sucesso
         AvaliacaoResponse avJoao = avaliacaoService.registrarAvaliacao(
             centroRecepcionador.getId(),
             new AvaliacaoCreateRequest(
@@ -172,7 +136,6 @@ class AvaliacaoRepositoryIntegrationTest {
         assertNotNull(avMaria.id());
         assertEquals(joao.getId(), avJoao.usuarioId());
 
-        // 4. João tenta avaliar novamente o mesmo centro -> 409 Conflict
         ResponseStatusException conflictEx = assertThrows(
             ResponseStatusException.class,
             () ->
@@ -187,7 +150,6 @@ class AvaliacaoRepositoryIntegrationTest {
         );
         assertEquals(HttpStatus.CONFLICT, conflictEx.getStatusCode());
 
-        // 5. Verifica resumo, média e status nos centros avaliáveis
         assertEquals(
             2L,
             avaliacaoRepository.countByEmpresaId(centroRecepcionador.getId())
@@ -202,15 +164,6 @@ class AvaliacaoRepositoryIntegrationTest {
             avaliacaoService.listarCentrosAvaliaveisPorUsuario(joao.getId());
         assertTrue(depoisDeAvaliar.get(0).jaAvaliado());
         assertEquals(5, depoisDeAvaliar.get(0).notaUsuario());
-    }
-
-    private Usuario criarUsuario(String nome, String email) {
-        Usuario u = new Usuario();
-        u.setNome(nome);
-        u.setEmail(email);
-        u.setSenha("senha123");
-        return usuarioRepository.save(u);
->>>>>>> Stashed changes
     }
 
     private Usuario salvarUsuario(String nome, String email) {

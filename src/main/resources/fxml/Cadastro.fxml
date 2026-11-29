@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefHeight="760.0" prefWidth="960.0" style="-fx-background-color: #f8fafc;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.residuos.lixoeletronico.controller.CadastroController">
+<VBox prefHeight="760.0" prefWidth="960.0" style="-fx-background-color: #f8fafc;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.residuos.lixoeletronico.controller.CadastroController">
 
     <!-- CABEÇALHO SUPERIOR -->
     <HBox alignment="CENTER_LEFT" spacing="16" style="-fx-background-color: #ffffff; -fx-border-color: #e2e8f0; -fx-border-width: 0 0 1 0; -fx-padding: 18 32;">

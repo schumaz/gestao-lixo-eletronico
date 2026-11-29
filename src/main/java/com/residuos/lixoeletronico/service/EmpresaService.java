@@ -74,6 +74,9 @@ public class EmpresaService {
         }
 
         String emailNormalizado = email.trim().toLowerCase(Locale.ROOT);
+        if ("admin@admin".equals(emailNormalizado)) {
+            emailNormalizado = "admin@admin.com";
+        }
 
         Empresa empresa = empresaRepository.findByEmailIgnoreCase(emailNormalizado)
                 .orElseThrow(() -> new ResponseStatusException(

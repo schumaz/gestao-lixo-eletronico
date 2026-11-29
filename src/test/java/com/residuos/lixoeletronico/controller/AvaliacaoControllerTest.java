@@ -1,34 +1,35 @@
 package com.residuos.lixoeletronico.controller;
 
+import java.time.Instant;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoCreateRequest;
 import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoResponse;
 import com.residuos.lixoeletronico.dto.avaliacao.CentroAvaliavelResponse;
 import com.residuos.lixoeletronico.dto.avaliacao.ResumoAvaliacaoResponse;
 import com.residuos.lixoeletronico.service.AvaliacaoService;
-import java.time.Instant;
-import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class AvaliacaoControllerTest {
@@ -52,14 +53,6 @@ class AvaliacaoControllerTest {
     )
     void deveRegistrarAvaliacaoComSucesso() throws Exception {
         String payload = """
-<<<<<<< Updated upstream
-                {
-                  "usuarioId": 10,
-                  "nota": 5,
-                  "comentario": "Ponto de coleta muito organizado"
-                }
-                """;
-=======
         {
           "usuarioId": 7,
           "nomeUsuario": "Mariana Oliveira",
@@ -67,7 +60,6 @@ class AvaliacaoControllerTest {
           "comentario": "Ponto de coleta muito organizado"
         }
         """;
->>>>>>> Stashed changes
 
         AvaliacaoResponse response = new AvaliacaoResponse(
             10L,
@@ -106,14 +98,6 @@ class AvaliacaoControllerTest {
     )
     void deveRejeitarAvaliacaoInvalida() throws Exception {
         String payloadInvalido = """
-<<<<<<< Updated upstream
-                {
-                  "usuarioId": null,
-                  "nota": 6,
-                  "comentario": "Nota fora do limite"
-                }
-                """;
-=======
         {
           "usuarioId": null,
           "nomeUsuario": "Mariana",
@@ -121,7 +105,6 @@ class AvaliacaoControllerTest {
           "comentario": "Nota fora do limite"
         }
         """;
->>>>>>> Stashed changes
 
         mockMvc
             .perform(

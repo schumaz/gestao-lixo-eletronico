@@ -96,7 +96,7 @@ class EmpresaServiceTest {
     @DisplayName("Deve buscar perfil por ID com sucesso")
     void deveBuscarPerfilPorIdComSucesso() {
         Empresa empresa = criarEmpresa(1L, "Codel Reciclagem", "codel123", "contato@codel.com");
-        when(repository.findPerfilById(1L)).thenReturn(Optional.of(empresa));
+        when(repository.findById(1L)).thenReturn(Optional.of(empresa));
 
         EmpresaResponse response = service.buscarPerfilPorId(1L);
 
@@ -108,7 +108,7 @@ class EmpresaServiceTest {
     @Test
     @DisplayName("Deve lançar 404 Not Found quando ID da empresa não existir")
     void deveLancarNotFoundQuandoIdNaoExiste() {
-        when(repository.findPerfilById(999L)).thenReturn(Optional.empty());
+        when(repository.findById(999L)).thenReturn(Optional.empty());
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.buscarPerfilPorId(999L));
 
@@ -119,8 +119,7 @@ class EmpresaServiceTest {
     @DisplayName("Deve autenticar empresa com sucesso com credenciais válidas")
     void deveAutenticarComSucesso() {
         Empresa empresa = criarEmpresa(1L, "Empresa Modelo", "senhaCorreta", "usuario@modelo.com");
-        when(repository.findByEmail("usuario@modelo.com")).thenReturn(Optional.of(empresa));
-        when(repository.findPerfilById(1L)).thenReturn(Optional.of(empresa));
+        when(repository.findByEmailIgnoreCase("usuario@modelo.com")).thenReturn(Optional.of(empresa));
 
         EmpresaResponse response = service.autenticar("usuario@modelo.com", "senhaCorreta");
 
@@ -133,8 +132,7 @@ class EmpresaServiceTest {
     @DisplayName("Deve autenticar com sucesso usando o alias 'admin@admin' mapeando para 'admin@admin.com'")
     void deveAutenticarComAliasAdmin() {
         Empresa admin = criarEmpresa(2L, "Eco Admin", "admin", "admin@admin.com");
-        when(repository.findByEmail("admin@admin.com")).thenReturn(Optional.of(admin));
-        when(repository.findPerfilById(2L)).thenReturn(Optional.of(admin));
+        when(repository.findByEmailIgnoreCase("admin@admin.com")).thenReturn(Optional.of(admin));
 
         EmpresaResponse response = service.autenticar("admin@admin", "admin");
 
@@ -146,7 +144,7 @@ class EmpresaServiceTest {
     @Test
     @DisplayName("Deve lançar 401 Unauthorized quando o e-mail não existir")
     void deveLancarUnauthorizedQuandoEmailNaoExiste() {
-        when(repository.findByEmail("inexistente@email.com")).thenReturn(Optional.empty());
+        when(repository.findByEmailIgnoreCase("inexistente@email.com")).thenReturn(Optional.empty());
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> service.autenticar("inexistente@email.com", "qualquerSenha"));
@@ -158,8 +156,7 @@ class EmpresaServiceTest {
     @DisplayName("Deve lançar 401 Unauthorized quando a senha estiver incorreta")
     void deveLancarUnauthorizedQuandoSenhaIncorreta() {
         Empresa empresa = criarEmpresa(1L, "Empresa", "senhaCerta", "user@email.com");
-        when(repository.findByEmail("user@email.com")).thenReturn(Optional.of(empresa));
-        when(repository.findPerfilById(1L)).thenReturn(Optional.of(empresa));
+        when(repository.findByEmailIgnoreCase("user@email.com")).thenReturn(Optional.of(empresa));
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
                 () -> service.autenticar("user@email.com", "senhaErrada"));

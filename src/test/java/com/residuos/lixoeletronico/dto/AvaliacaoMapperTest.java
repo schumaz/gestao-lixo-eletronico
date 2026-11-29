@@ -1,6 +1,11 @@
 package com.residuos.lixoeletronico.dto;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoCreateRequest;
 import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoMapper;
@@ -8,8 +13,6 @@ import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoResponse;
 import com.residuos.lixoeletronico.model.Avaliacao;
 import com.residuos.lixoeletronico.model.Empresa;
 import com.residuos.lixoeletronico.model.Usuario;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 
 class AvaliacaoMapperTest {
 
@@ -18,17 +21,6 @@ class AvaliacaoMapperTest {
         "Deve converter AvaliacaoCreateRequest para entidade Avaliacao fazendo trim nos textos"
     )
     void deveConverterCreateRequestParaEntidade() {
-<<<<<<< Updated upstream
-        Empresa empresa = new Empresa(1L, "CODEL Reciclagem", "codel123", "contato@codel.com");
-        Usuario usuario = usuario("Ana Paula");
-        AvaliacaoCreateRequest request = new AvaliacaoCreateRequest(
-                1L,
-                5,
-                "  Local super organizado!  "
-        );
-
-        Avaliacao avaliacao = AvaliacaoMapper.toEntity(request, empresa, usuario);
-=======
         Empresa empresa = new Empresa(
             1L,
             "CODEL Reciclagem",
@@ -48,7 +40,6 @@ class AvaliacaoMapperTest {
             empresa,
             usuario
         );
->>>>>>> Stashed changes
 
         assertNotNull(avaliacao);
         assertEquals(empresa, avaliacao.getEmpresa());
@@ -59,19 +50,10 @@ class AvaliacaoMapperTest {
     }
 
     @Test
-<<<<<<< Updated upstream
-    @DisplayName("Deve converter comentário em branco para null no mapper")
-    void deveConverterComentarioEmBrancoParaNull() {
-        Empresa empresa = new Empresa(1L, "CODEL Reciclagem", "codel123", "contato@codel.com");
-        Usuario usuario = usuario("Carlos");
-        AvaliacaoCreateRequest request = new AvaliacaoCreateRequest(1L, 4, "   ");
-
-        Avaliacao avaliacao = AvaliacaoMapper.toEntity(request, empresa, usuario);
-=======
     @DisplayName(
-        "Deve usar nome do Usuario quando nomeUsuario no request estiver vazio"
+        "Deve usar nome do Usuario quando nomeUsuario no request for omitido e converter comentário em branco para null"
     )
-    void deveUsarNomeDoUsuarioQuandoNomeNoRequestForOmitido() {
+    void deveUsarNomeDoUsuarioELimparComentarioEmBranco() {
         Empresa empresa = new Empresa(
             1L,
             "CODEL Reciclagem",
@@ -90,7 +72,6 @@ class AvaliacaoMapperTest {
             empresa,
             usuario
         );
->>>>>>> Stashed changes
 
         assertNotNull(avaliacao);
         assertEquals("João Silva", avaliacao.getNomeUsuario());
@@ -153,16 +134,6 @@ class AvaliacaoMapperTest {
     @Test
     @DisplayName("Deve tratar argumentos nulos com segurança")
     void deveTratarNulosComSeguranca() {
-<<<<<<< Updated upstream
-        assertNull(AvaliacaoMapper.toEntity(null, new Empresa(), new Usuario()));
-        assertNull(AvaliacaoMapper.toResponse(null));
-    }
-
-    private static Usuario usuario(String nome) {
-        Usuario usuario = new Usuario();
-        usuario.setNome(nome);
-        return usuario;
-=======
         assertNull(
             AvaliacaoMapper.toEntity(null, new Empresa(), new Usuario())
         );
@@ -176,6 +147,5 @@ class AvaliacaoMapperTest {
         u.setEmail(nome.toLowerCase().replace(" ", ".") + "@email.com");
         u.setSenha("123456");
         return u;
->>>>>>> Stashed changes
     }
 }
