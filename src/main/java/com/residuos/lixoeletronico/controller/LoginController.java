@@ -39,9 +39,9 @@ public class LoginController {
     private final ApplicationContext applicationContext;
 
     public LoginController(
-            EmpresaService empresaService, 
-            UsuarioService usuarioService, 
-            UserSession userSession, 
+            EmpresaService empresaService,
+            UsuarioService usuarioService,
+            UserSession userSession,
             ApplicationContext applicationContext
     ) {
         this.empresaService = empresaService;
@@ -68,10 +68,10 @@ public class LoginController {
                 UsuarioResponse usuario = usuarioService.autenticar(email, senha);
                 userSession.limparSessao();
                 userSession.setUsuarioLogado(usuario);
-                navegarParaPerfilUsuario(usuario.id());
+                navegarParaPaginaInicial(usuario);
                 return;
             } catch (ResponseStatusException ignored) {
-                // Caso não seja usuário pessoa física, tenta autenticar como empresa
+                // Tenta autenticar como empresa caso não seja usuário
             }
 
             EmpresaResponse empresa = empresaService.autenticar(email, senha);
@@ -82,7 +82,7 @@ public class LoginController {
         } catch (ResponseStatusException e) {
             exibirErro("Usuário ou senha inválidos.");
         } catch (IOException e) {
-            exibirErro("Erro ao carregar a tela de perfil.");
+            exibirErro("Erro ao carregar a tela.");
         }
     }
 
@@ -102,7 +102,21 @@ public class LoginController {
         }
     }
 
-    private void navegarParaPerfilUsuario(Long usuarioId) throws IOException {
+    private void navegarParaPaginaInicial(UsuarioResponse usuario) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/PaginaInicial.fxml"));
+        loader.setControllerFactory(applicationContext::getBean);
+        Parent root = loader.load();
+
+        PaginaInicialController paginaInicialController = loader.getController();
+        paginaInicialController.setUsuarioLogado(usuario);
+
+        Stage stage = (Stage) txtUsuario.getScene().getWindow();
+        stage.setScene(new Scene(root, 1050, 700));
+        stage.setTitle("Lugares Perto de Você - Gestão de Lixo Eletrônico");
+        stage.centerOnScreen();
+    }
+
+    public void navegarParaPerfilUsuario(Long usuarioId) throws IOException {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/PerfilUsuario.fxml"));
         loader.setControllerFactory(applicationContext::getBean);
         Parent root = loader.load();

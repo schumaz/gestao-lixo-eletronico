@@ -73,6 +73,11 @@
                 </VBox>
             </VBox>
 
+            <Region VBox.vgrow="ALWAYS" />
+
+            <!-- BOTÃO VOLTAR À PÁGINA INICIAL -->
+            <Button fx:id="btnVoltarPaginaInicial" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleVoltarPaginaInicial" style="-fx-background-color: #617987; -fx-text-fill: #ffffff; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 11 16;" text="← Voltar à Página Inicial" />
+
         </VBox>
 
         <!-- COLUNA DA DIREITA: CONTAINER EXCLUSIVO DO HISTÓRICO -->

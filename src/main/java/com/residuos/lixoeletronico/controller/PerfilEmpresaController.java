@@ -1,13 +1,5 @@
 package com.residuos.lixoeletronico.controller;
 
-import com.residuos.lixoeletronico.config.UserSession;
-import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoResponse;
-import com.residuos.lixoeletronico.dto.avaliacao.ResumoAvaliacaoResponse;
-import com.residuos.lixoeletronico.dto.empresa.ContatoDTO;
-import com.residuos.lixoeletronico.dto.empresa.EmpresaResponse;
-import com.residuos.lixoeletronico.dto.empresa.EnderecoDTO;
-import com.residuos.lixoeletronico.dto.empresa.HorarioFuncionamentoDTO;
-import com.residuos.lixoeletronico.service.AvaliacaoService;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -17,23 +9,48 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.residuos.lixoeletronico.config.UserSession;
+import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoCreateRequest;
+import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoResponse;
+import com.residuos.lixoeletronico.dto.avaliacao.ResumoAvaliacaoResponse;
+import com.residuos.lixoeletronico.dto.empresa.ContatoDTO;
+import com.residuos.lixoeletronico.dto.empresa.EmpresaMapper;
+import com.residuos.lixoeletronico.dto.empresa.EmpresaResponse;
+import com.residuos.lixoeletronico.dto.empresa.EnderecoDTO;
+import com.residuos.lixoeletronico.dto.empresa.HorarioFuncionamentoDTO;
+import com.residuos.lixoeletronico.dto.usuario.UsuarioResponse;
+import com.residuos.lixoeletronico.model.Empresa;
+import com.residuos.lixoeletronico.service.AvaliacaoService;
+import com.residuos.lixoeletronico.service.EmpresaService;
+
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
-import org.springframework.stereotype.Component;
 
 @Component
 public class PerfilEmpresaController implements Initializable {
 
     @FXML
     private Label lblNomeEmpresa;
+
+    @FXML
+    private Button btnRegistrarRecepcao;
+
+    @FXML
+    private Button btnSairOuVoltar;
 
     @FXML
     private Label lblQuemSomos;
@@ -89,9 +106,39 @@ public class PerfilEmpresaController implements Initializable {
     @FXML
     private VBox vboxComentariosAvaliacoes;
 
+    @FXML
+    private VBox boxFormularioAvaliacao;
+
+    @FXML
+    private Button btnEstrela1;
+
+    @FXML
+    private Button btnEstrela2;
+
+    @FXML
+    private Button btnEstrela3;
+
+    @FXML
+    private Button btnEstrela4;
+
+    @FXML
+    private Button btnEstrela5;
+
+    @FXML
+    private TextArea txtComentarioAvaliacao;
+
+    @FXML
+    private Label lblStatusAvaliacao;
+
     private final UserSession userSession;
     private final ApplicationContext applicationContext;
     private final AvaliacaoService avaliacaoService;
+
+    @Autowired(required = false)
+    private EmpresaService empresaService;
+
+    private EmpresaResponse empresaAtual;
+    private int notaSelecionada = 0;
 
     public PerfilEmpresaController(
         UserSession userSession,
@@ -113,15 +160,71 @@ public class PerfilEmpresaController implements Initializable {
 
     @Override
     public void initialize(URL location, ResourceBundle resources) {
-        EmpresaResponse empresa = userSession.getEmpresaLogada();
+        configurarModoSessao();
+        atualizarEstrelasFormulario(0);
+
+        EmpresaResponse empresa = userSession != null ? userSession.getEmpresaLogada() : null;
         if (empresa != null) {
+            this.empresaAtual = empresa;
             preencherDadosPerfil(empresa);
             carregarAvaliacoesEmpresa(empresa.id());
         }
     }
 
+    private void configurarModoSessao() {
+        boolean usuarioConectado = userSession != null && userSession.getUsuarioLogado() != null;
+
+        if (btnRegistrarRecepcao != null) {
+            btnRegistrarRecepcao.setText(usuarioConectado ? "Registrar Entrega" : "Registrar Recepção");
+        }
+
+        if (btnSairOuVoltar != null) {
+            btnSairOuVoltar.setText(usuarioConectado ? "Voltar à Página Inicial" : "Sair");
+        }
+
+        if (boxFormularioAvaliacao != null) {
+            boxFormularioAvaliacao.setVisible(usuarioConectado);
+            boxFormularioAvaliacao.setManaged(usuarioConectado);
+        }
+    }
+
+    public void carregarEmpresa(Empresa empresa) {
+        if (empresa == null) {
+            return;
+        }
+
+        configurarModoSessao();
+        atualizarEstrelasFormulario(0);
+
+        EmpresaResponse response = (empresaService != null && empresa.getId() != null)
+                ? empresaService.buscarPerfilPorId(empresa.getId())
+                : EmpresaMapper.toResponse(empresa);
+
+        this.empresaAtual = response;
+        preencherDadosPerfil(response);
+        carregarAvaliacoesEmpresa(response.id());
+    }
+
+    public void carregarEmpresaPorId(Long empresaId) {
+        if (empresaId == null) {
+            return;
+        }
+
+        configurarModoSessao();
+        atualizarEstrelasFormulario(0);
+
+        if (empresaService != null) {
+            EmpresaResponse response = empresaService.buscarPerfilPorId(empresaId);
+            this.empresaAtual = response;
+            preencherDadosPerfil(response);
+        }
+        carregarAvaliacoesEmpresa(empresaId);
+    }
+
     public void preencherDadosPerfil(EmpresaResponse empresa) {
-        if (lblNomeEmpresa != null && empresa.nome() != null) {
+        this.empresaAtual = empresa;
+
+        if (lblNomeEmpresa != null && empresa.nome() != null && !empresa.nome().isBlank()) {
             lblNomeEmpresa.setText(empresa.nome());
         }
 
@@ -199,16 +302,125 @@ public class PerfilEmpresaController implements Initializable {
         formatarHorarios(empresa.horarios());
     }
 
+    @FXML
+    public void handleSelecionarEstrela1() {
+        atualizarEstrelasFormulario(1);
+    }
+
+    @FXML
+    public void handleSelecionarEstrela2() {
+        atualizarEstrelasFormulario(2);
+    }
+
+    @FXML
+    public void handleSelecionarEstrela3() {
+        atualizarEstrelasFormulario(3);
+    }
+
+    @FXML
+    public void handleSelecionarEstrela4() {
+        atualizarEstrelasFormulario(4);
+    }
+
+    @FXML
+    public void handleSelecionarEstrela5() {
+        atualizarEstrelasFormulario(5);
+    }
+
+    private void atualizarEstrelasFormulario(int nota) {
+        this.notaSelecionada = Math.max(0, Math.min(5, nota));
+        Button[] botoes = {btnEstrela1, btnEstrela2, btnEstrela3, btnEstrela4, btnEstrela5};
+        for (int i = 0; i < botoes.length; i++) {
+            if (botoes[i] != null) {
+                boolean ativa = this.notaSelecionada > 0 && (i + 1) <= this.notaSelecionada;
+                botoes[i].setText(ativa ? "★" : "☆");
+            }
+        }
+    }
+
+    @FXML
+    public void handleEnviarAvaliacao() {
+        UsuarioResponse usuario = userSession != null ? userSession.getUsuarioLogado() : null;
+        if (usuario == null || empresaAtual == null || empresaAtual.id() == null) {
+            exibirStatusAvaliacao("Faça login como usuário para avaliar este centro.", true);
+            return;
+        }
+
+        if (notaSelecionada < 1 || notaSelecionada > 5) {
+            exibirStatusAvaliacao("Selecione de 1 a 5 estrelas antes de enviar.", true);
+            return;
+        }
+
+        AvaliacaoService service = resolverAvaliacaoService();
+        if (service == null) {
+            exibirStatusAvaliacao("Serviço de avaliação indisponível no momento.", true);
+            return;
+        }
+
+        String nomeUsuario = (usuario.nome() != null && !usuario.nome().isBlank())
+                ? usuario.nome().trim()
+                : usuario.email();
+
+        String comentarioBruto = txtComentarioAvaliacao != null && txtComentarioAvaliacao.getText() != null
+                ? txtComentarioAvaliacao.getText().trim()
+                : "";
+        String comentario = comentarioBruto.isEmpty() ? null : comentarioBruto;
+
+        AvaliacaoCreateRequest request = new AvaliacaoCreateRequest(
+                nomeUsuario,
+                notaSelecionada,
+                comentario
+        );
+
+        try {
+            service.registrarAvaliacao(empresaAtual.id(), request);
+            if (txtComentarioAvaliacao != null) {
+                txtComentarioAvaliacao.clear();
+            }
+            atualizarEstrelasFormulario(0);
+            exibirStatusAvaliacao("Avaliação registrada com sucesso!", false);
+            carregarAvaliacoesEmpresa(empresaAtual.id());
+        } catch (ResponseStatusException ex) {
+            String motivo = ex.getReason() != null ? ex.getReason() : "Não foi possível registrar a avaliação.";
+            exibirStatusAvaliacao(motivo, true);
+        } catch (Exception ex) {
+            exibirStatusAvaliacao("Erro ao enviar avaliação: " + ex.getMessage(), true);
+        }
+    }
+
+    private AvaliacaoService resolverAvaliacaoService() {
+        if (avaliacaoService != null) {
+            return avaliacaoService;
+        }
+        if (applicationContext != null) {
+            try {
+                return applicationContext.getBean(AvaliacaoService.class);
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
+    }
+
+    private void exibirStatusAvaliacao(String mensagem, boolean erro) {
+        if (lblStatusAvaliacao == null) return;
+        lblStatusAvaliacao.setText(mensagem);
+        lblStatusAvaliacao.setStyle(
+                (erro ? "-fx-text-fill: #DC2626;" : "-fx-text-fill: #15803D;")
+                + " -fx-font-size: 11px; -fx-font-weight: bold;"
+        );
+        lblStatusAvaliacao.setVisible(true);
+        lblStatusAvaliacao.setManaged(true);
+    }
+
     public void carregarAvaliacoesEmpresa(Long empresaId) {
-        if (avaliacaoService == null || empresaId == null) {
+        AvaliacaoService service = resolverAvaliacaoService();
+        if (service == null || empresaId == null) {
             preencherResumoAvaliacoes(
                 new ResumoAvaliacaoResponse(empresaId, 0.0, 0L, List.of())
             );
             return;
         }
-        ResumoAvaliacaoResponse resumo = avaliacaoService.obterResumoAvaliacoes(
-            empresaId
-        );
+        ResumoAvaliacaoResponse resumo = service.obterResumoAvaliacoes(empresaId);
         preencherResumoAvaliacoes(resumo);
     }
 
@@ -250,7 +462,7 @@ public class PerfilEmpresaController implements Initializable {
             vboxComentariosAvaliacoes.getChildren().clear();
             List<AvaliacaoResponse> recentes =
                 resumo.avaliacoes() != null
-                    ? resumo.avaliacoes().stream().limit(2).toList()
+                    ? resumo.avaliacoes().stream().limit(3).toList()
                     : List.of();
 
             for (AvaliacaoResponse av : recentes) {
@@ -354,10 +566,13 @@ public class PerfilEmpresaController implements Initializable {
             loader.setControllerFactory(applicationContext::getBean);
             Parent root = loader.load();
 
+            boolean usuarioConectado = userSession != null && userSession.getUsuarioLogado() != null;
             Stage stage = (Stage) lblNomeEmpresa.getScene().getWindow();
             stage.setScene(new Scene(root));
             stage.setTitle(
-                "Registro de Recepção de Resíduos - Gestão de Lixo Eletrônico"
+                usuarioConectado
+                    ? "Registro de Entrega de Resíduos - Gestão de Lixo Eletrônico"
+                    : "Registro de Recepção de Resíduos - Gestão de Lixo Eletrônico"
             );
             stage.centerOnScreen();
         } catch (IOException e) {
@@ -366,8 +581,38 @@ public class PerfilEmpresaController implements Initializable {
     }
 
     @FXML
+    public void handleSairOuVoltar() {
+        boolean usuarioConectado = userSession != null && userSession.getUsuarioLogado() != null;
+
+        if (usuarioConectado) {
+            try {
+                FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/fxml/PaginaInicial.fxml")
+                );
+                loader.setControllerFactory(applicationContext::getBean);
+                Parent root = loader.load();
+
+                PaginaInicialController paginaInicialController = loader.getController();
+                paginaInicialController.setUsuarioLogado(userSession.getUsuarioLogado());
+
+                Stage stage = (Stage) lblNomeEmpresa.getScene().getWindow();
+                stage.setScene(new Scene(root, 1050, 700));
+                stage.setTitle("Lugares Perto de Você - Gestão de Lixo Eletrônico");
+                stage.centerOnScreen();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+            return;
+        }
+
+        handleLogout();
+    }
+
+    @FXML
     public void handleLogout() {
-        userSession.logout();
+        if (userSession != null) {
+            userSession.logout();
+        }
         try {
             FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("/fxml/login.fxml")

@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="600.0" minWidth="900.0"
+            prefHeight="700.0" prefWidth="1050.0"
+            style="-fx-background-color: #bfd2de;"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.residuos.lixoeletronico.controller.PaginaInicialController">
+
+   <top>
+      <HBox alignment="CENTER_LEFT" prefHeight="76.0"
+            style="-fx-background-color: #93b2c2; -fx-border-color: #617987; -fx-border-width: 0 0 3 0;"
+            BorderPane.alignment="CENTER">
+         <padding>
+            <Insets bottom="10.0" left="24.0" right="24.0" top="10.0" />
+         </padding>
+         <children>
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+               <children>
+                  <ImageView fitHeight="46.0" fitWidth="46.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@images/logo.png" />
+                     </image>
+                  </ImageView>
+                  <Label prefWidth="135.0" text="Gestão de Lixo Eletrônico" textFill="#1e293b" wrapText="true">
+                     <font>
+                        <Font name="Verdana Bold" size="12.0" />
+                     </font>
+                  </Label>
+               </children>
+            </HBox>
+
+            <Region HBox.hgrow="ALWAYS" />
+
+            <Label text="Lugares Perto de Você!" textFill="#1e293b">
+               <font>
+                  <Font name="Verdana Bold" size="22.0" />
+               </font>
+            </Label>
+
+            <Region HBox.hgrow="ALWAYS" />
+
+            <Button mnemonicParsing="false" onAction="#handleAbrirPerfilUsuario"
+                    style="-fx-background-color: #e8f0f5; -fx-border-color: #617987; -fx-border-width: 2; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 6 14 6 10;">
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
+               <graphic>
+                  <HBox alignment="CENTER_LEFT" spacing="10.0">
+                     <children>
+                        <StackPane>
+                           <children>
+                              <Circle fill="#617987" radius="16.0" />
+                              <Label fx:id="lblIniciaisUsuario" text="U" textFill="WHITE">
+                                 <font>
+                                    <Font name="Verdana Bold" size="13.0" />
+                                 </font>
+                              </Label>
+                           </children>
+                        </StackPane>
+                        <Label fx:id="lblNomeUsuario" text="Nome do Usuário" textFill="#1e293b">
+                           <font>
+                              <Font name="Verdana Bold" size="12.0" />
+                           </font>
+                        </Label>
+                     </children>
+                  </HBox>
+               </graphic>
+            </Button>
+         </children>
+      </HBox>
+   </top>
+
+   <center>
+      <VBox spacing="22.0" BorderPane.alignment="CENTER">
+         <padding>
+            <Insets bottom="28.0" left="36.0" right="36.0" top="24.0" />
+         </padding>
+         <children>
+            <HBox alignment="CENTER_LEFT" spacing="16.0">
+               <children>
+                  <TextField fx:id="txtFiltroEmpresa" onKeyReleased="#handleFiltrarEmpresas"
+                             prefHeight="40.0" prefWidth="340.0"
+                             promptText="Filtrar o nome de uma empresa..."
+                             style="-fx-background-color: #f4f8fa; -fx-border-color: #618775; -fx-border-width: 1.5; -fx-background-radius: 20; -fx-border-radius: 20; -fx-padding: 0 18 0 18;">
+                     <font>
+                        <Font name="Verdana" size="12.0" />
+                     </font>
+                  </TextField>
+               </children>
+            </HBox>
+
+            <ScrollPane fitToHeight="true" fitToWidth="true"
+                        style="-fx-background-color: transparent; -fx-background: transparent;"
+                        VBox.vgrow="ALWAYS">
+               <content>
+                  <HBox fx:id="containerEmpresas" alignment="CENTER" spacing="32.0"
+                        style="-fx-background-color: transparent;">
+                     <padding>
+                        <Insets bottom="12.0" left="8.0" right="8.0" top="8.0" />
+                     </padding>
+                     <children>
+
+                        <VBox alignment="TOP_LEFT" maxHeight="450.0" minWidth="260.0" prefHeight="430.0" prefWidth="285.0"
+                              spacing="12.0"
+                              style="-fx-background-color: #e8f0f5; -fx-border-color: #617987; -fx-border-width: 2.5; -fx-background-radius: 10; -fx-border-radius: 10; -fx-effect: dropshadow(gaussian, rgba(48,66,58,0.22), 8, 0, 0, 3);">
+                           <padding>
+                              <Insets bottom="18.0" left="18.0" right="18.0" top="18.0" />
+                           </padding>
+                           <children>
+                              <Label style="-fx-background-color: #618775; -fx-background-radius: 12; -fx-padding: 4 10 4 10;"
+                                     text="Aprox. 1,2 km" textFill="WHITE">
+                                 <font>
+                                    <Font name="Verdana Bold" size="11.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Codel Reciclagem" textFill="#1e293b" wrapText="true">
+                                 <font>
+                                    <Font name="Verdana Bold" size="16.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Av. João Naves de Ávila, 2200 - Santa Maria, Uberlândia - MG"
+                                     textFill="#334155" wrapText="true">
+                                 <font>
+                                    <Font name="Verdana" size="12.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Aceita: Computadores, celulares, cabos, placas e eletroportáteis."
+                                     textFill="#475569" wrapText="true" VBox.vgrow="ALWAYS">
+                                 <font>
+                                    <Font name="Verdana" size="11.5" />
+                                 </font>
+                              </Label>
+                              <Button maxWidth="Infinity" mnemonicParsing="false"
+                                      style="-fx-background-color: #617987; -fx-background-radius: 6; -fx-padding: 9 12 9 12;"
+                                      text="Ver Perfil da Empresa" textFill="WHITE">
+                                 <font>
+                                    <Font name="Verdana Bold" size="12.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Button>
+                           </children>
+                        </VBox>
+
+                        <VBox alignment="TOP_LEFT" maxHeight="450.0" minWidth="260.0" prefHeight="430.0" prefWidth="285.0"
+                              spacing="12.0"
+                              style="-fx-background-color: #e8f0f5; -fx-border-color: #617987; -fx-border-width: 2.5; -fx-background-radius: 10; -fx-border-radius: 10; -fx-effect: dropshadow(gaussian, rgba(48,66,58,0.22), 8, 0, 0, 3);">
+                           <padding>
+                              <Insets bottom="18.0" left="18.0" right="18.0" top="18.0" />
+                           </padding>
+                           <children>
+                              <Label style="-fx-background-color: #618775; -fx-background-radius: 12; -fx-padding: 4 10 4 10;"
+                                     text="Aprox. 2,8 km" textFill="WHITE">
+                                 <font>
+                                    <Font name="Verdana Bold" size="11.0" />
+                                 </font>
+                              </Label>
+                              <Label text="EcoTech Triângulo" textFill="#1e293b" wrapText="true">
+                                 <font>
+                                    <Font name="Verdana Bold" size="16.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Centro - Uberlândia, MG"
+                                     textFill="#334155" wrapText="true">
+                                 <font>
+                                    <Font name="Verdana" size="12.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Aceita: Monitores, impressoras, baterias e periféricos."
+                                     textFill="#475569" wrapText="true" VBox.vgrow="ALWAYS">
+                                 <font>
+                                    <Font name="Verdana" size="11.5" />
+                                 </font>
+                              </Label>
+                              <Button maxWidth="Infinity" mnemonicParsing="false"
+                                      style="-fx-background-color: #617987; -fx-background-radius: 6; -fx-padding: 9 12 9 12;"
+                                      text="Ver Perfil da Empresa" textFill="WHITE">
+                                 <font>
+                                    <Font name="Verdana Bold" size="12.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Button>
+                           </children>
+                        </VBox>
+
+                        <VBox alignment="TOP_LEFT" maxHeight="450.0" minWidth="260.0" prefHeight="430.0" prefWidth="285.0"
+                              spacing="12.0"
+                              style="-fx-background-color: #e8f0f5; -fx-border-color: #617987; -fx-border-width: 2.5; -fx-background-radius: 10; -fx-border-radius: 10; -fx-effect: dropshadow(gaussian, rgba(48,66,58,0.22), 8, 0, 0, 3);">
+                           <padding>
+                              <Insets bottom="18.0" left="18.0" right="18.0" top="18.0" />
+                           </padding>
+                           <children>
+                              <Label style="-fx-background-color: #618775; -fx-background-radius: 12; -fx-padding: 4 10 4 10;"
+                                     text="Aprox. 4,5 km" textFill="WHITE">
+                                 <font>
+                                    <Font name="Verdana Bold" size="11.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Ponto Verde Eletrônicos" textFill="#1e293b" wrapText="true">
+                                 <font>
+                                    <Font name="Verdana Bold" size="16.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Tibery - Uberlândia, MG"
+                                     textFill="#334155" wrapText="true">
+                                 <font>
+                                    <Font name="Verdana" size="12.0" />
+                                 </font>
+                              </Label>
+                              <Label text="Aceita: Pilhas, baterias, carregadores e componentes eletrônicos."
+                                     textFill="#475569" wrapText="true" VBox.vgrow="ALWAYS">
+                                 <font>
+                                    <Font name="Verdana" size="11.5" />
+                                 </font>
+                              </Label>
+                              <Button maxWidth="Infinity" mnemonicParsing="false"
+                                      style="-fx-background-color: #617987; -fx-background-radius: 6; -fx-padding: 9 12 9 12;"
+                                      text="Ver Perfil da Empresa" textFill="WHITE">
+                                 <font>
+                                    <Font name="Verdana Bold" size="12.0" />
+                                 </font>
+                                 <cursor>
+                                    <Cursor fx:constant="HAND" />
+                                 </cursor>
+                              </Button>
+                           </children>
+                        </VBox>
+
+                     </children>
+                  </HBox>
+               </content>
+            </ScrollPane>
+         </children>
+      </VBox>
+   </center>
+</BorderPane>

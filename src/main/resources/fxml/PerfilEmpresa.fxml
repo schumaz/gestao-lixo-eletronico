@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
+<?import javafx.scene.Cursor?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+
 <VBox
     prefHeight="760.0"
     prefWidth="1000.0"
@@ -22,7 +25,6 @@
             style="-fx-border-color: #EAEAEA; -fx-border-width: 0 0 1 0; -fx-padding: 10 50 10 50;"
         >
          <children>
-            <!-- Nome da Empresa -->
             <Label
                     fx:id="lblNomeEmpresa"
                     style="-fx-text-fill: #0B1B4F; -fx-font-size: 26px; -fx-font-weight: bold;"
@@ -37,8 +39,9 @@
                     text="Registrar Recepção"
                 />
             <Button
+                    fx:id="btnSairOuVoltar"
                     mnemonicParsing="false"
-                    onAction="#handleLogout"
+                    onAction="#handleSairOuVoltar"
                     style="-fx-background-color: #617987; -fx-text-fill: #FFFFFF; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-weight: bold; -fx-padding: 8 15 8 15;"
                     text="Sair"
                 />
@@ -49,11 +52,11 @@
       <HBox
             alignment="TOP_LEFT"
             spacing="50.0"
-            style="-fx-padding: 30 50 30 50;"
+            style="-fx-padding: 24 50 24 50;"
             VBox.vgrow="ALWAYS"
         >
          <children>
-            <!-- METADE ESQUERDA: IMAGEM SUPERIOR + SOBRE NÓS -->
+            <!-- METADE ESQUERDA: AVALIAÇÃO NO TOPO + FORMULÁRIO DO USUÁRIO + SOBRE NÓS -->
             <VBox
                     alignment="TOP_LEFT"
                     prefWidth="440.0"
@@ -61,16 +64,17 @@
                     HBox.hgrow="ALWAYS"
                 >
                <children>
-                  <!-- Espaço de Imagem na Parte Superior Esquerda -->
                   <ImageView
                             fx:id="imgDestaqueEsquerda"
-                            fitHeight="140.0"
-                            fitWidth="430.0"
+                            fitHeight="1.0"
+                            fitWidth="1.0"
+                            managed="false"
                             pickOnBounds="true"
                             preserveRatio="true"
+                            visible="false"
                         />
 
-                  <!-- ÁREA DE NOTA DO CENTRO DE COLETA -->
+                  <!-- ÁREA DE NOTA DO CENTRO DE COLETA (NO TOPO) -->
                   <VBox
                             fx:id="boxAvaliacaoCentro"
                             spacing="8.0"
@@ -112,22 +116,83 @@
                      </children>
                   </VBox>
 
-                  <!-- SEÇÃO SOBRE NÓS (Posicionada mais abaixo) -->
+                  <!-- OPÇÃO PARA O USUÁRIO AVALIAR O CENTRO DE COLETA (VISÍVEL APENAS PARA USUÁRIO LOGADO) -->
+                  <VBox
+                            fx:id="boxFormularioAvaliacao"
+                            managed="false"
+                            spacing="8.0"
+                            style="-fx-background-color: #F0FDF4; -fx-border-color: #BBF7D0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;"
+                            visible="false"
+                        >
+                     <children>
+                        <Label
+                                    style="-fx-text-fill: #166534; -fx-font-weight: bold; -fx-font-size: 11px;"
+                                    text="AVALIAR ESTE CENTRO DE COLETA"
+                                />
+                        <HBox alignment="CENTER_LEFT" spacing="4.0">
+                           <children>
+                              <Button fx:id="btnEstrela1" mnemonicParsing="false" onAction="#handleSelecionarEstrela1" style="-fx-background-color: transparent; -fx-padding: 0 2 0 0; -fx-font-size: 20px; -fx-text-fill: #F59E0B;" text="★">
+                                 <cursor><Cursor fx:constant="HAND" /></cursor>
+                              </Button>
+                              <Button fx:id="btnEstrela2" mnemonicParsing="false" onAction="#handleSelecionarEstrela2" style="-fx-background-color: transparent; -fx-padding: 0 2 0 2; -fx-font-size: 20px; -fx-text-fill: #F59E0B;" text="★">
+                                 <cursor><Cursor fx:constant="HAND" /></cursor>
+                              </Button>
+                              <Button fx:id="btnEstrela3" mnemonicParsing="false" onAction="#handleSelecionarEstrela3" style="-fx-background-color: transparent; -fx-padding: 0 2 0 2; -fx-font-size: 20px; -fx-text-fill: #F59E0B;" text="★">
+                                 <cursor><Cursor fx:constant="HAND" /></cursor>
+                              </Button>
+                              <Button fx:id="btnEstrela4" mnemonicParsing="false" onAction="#handleSelecionarEstrela4" style="-fx-background-color: transparent; -fx-padding: 0 2 0 2; -fx-font-size: 20px; -fx-text-fill: #F59E0B;" text="★">
+                                 <cursor><Cursor fx:constant="HAND" /></cursor>
+                              </Button>
+                              <Button fx:id="btnEstrela5" mnemonicParsing="false" onAction="#handleSelecionarEstrela5" style="-fx-background-color: transparent; -fx-padding: 0 2 0 2; -fx-font-size: 20px; -fx-text-fill: #F59E0B;" text="★">
+                                 <cursor><Cursor fx:constant="HAND" /></cursor>
+                              </Button>
+                           </children>
+                        </HBox>
+                        <TextArea
+                                    fx:id="txtComentarioAvaliacao"
+                                    prefHeight="54.0"
+                                    prefRowCount="2"
+                                    promptText="Deixe um comentário sobre o atendimento e a coleta (opcional)..."
+                                    style="-fx-font-size: 12px;"
+                                    wrapText="true"
+                                />
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
+                           <children>
+                              <Label
+                                            fx:id="lblStatusAvaliacao"
+                                            managed="false"
+                                            style="-fx-font-size: 11px; -fx-font-weight: bold;"
+                                            visible="false"
+                                            wrapText="true"
+                                            HBox.hgrow="ALWAYS"
+                                        />
+                              <Region HBox.hgrow="ALWAYS" />
+                              <Button
+                                            mnemonicParsing="false"
+                                            onAction="#handleEnviarAvaliacao"
+                                            style="-fx-background-color: #2E7D32; -fx-text-fill: #FFFFFF; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 6 14 6 14;"
+                                            text="Enviar Avaliação"
+                                        />
+                           </children>
+                        </HBox>
+                     </children>
+                  </VBox>
+
+                  <!-- SEÇÃO SOBRE NÓS -->
                   <Label
                             fx:id="lblCategoria"
-                            style="-fx-text-fill: #2E7D32; -fx-font-weight: bold; -fx-font-size: 12px;"
+                            style="-fx-text-fill: #2E7D32; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 6 0 0 0;"
                             text="SOBRE NÓS"
                         />
 
                   <Label
                             fx:id="lblTitulo"
-                            style="-fx-text-fill: #0B1B4F; -fx-font-size: 22px; -fx-font-weight: bold; -fx-line-spacing: 2px;"
+                            style="-fx-text-fill: #0B1B4F; -fx-font-size: 21px; -fx-font-weight: bold; -fx-line-spacing: 2px;"
                             text="Transformar resíduo eletrônico em oportunidade"
                             wrapText="true"
                         />
 
-                  <!-- Tópico 1 -->
-                  <VBox spacing="4.0" style="-fx-padding: 4 0 0 0;">
+                  <VBox spacing="4.0" style="-fx-padding: 2 0 0 0;">
                      <children>
                         <Label
                                     style="-fx-text-fill: #0B1B4F; -fx-font-size: 13px; -fx-font-weight: bold;"
@@ -142,7 +207,6 @@
                      </children>
                   </VBox>
 
-                  <!-- Tópico 2 -->
                   <VBox spacing="4.0">
                      <children>
                         <Label
@@ -160,7 +224,7 @@
                </children>
             </VBox>
 
-            <!-- METADE DIREITA: DIVIDIDA EM CIMA (COMO DESCARTAMOS) E BAIXO (LOCALIZAÇÕES) -->
+            <!-- METADE DIREITA: COMO DESCARTAMOS + LOCALIZAÇÕES -->
             <VBox
                     alignment="TOP_LEFT"
                     prefWidth="440.0"
@@ -168,7 +232,6 @@
                     HBox.hgrow="ALWAYS"
                 >
                <children>
-                  <!-- SESSÃO CIMA: COMO DESCARTAMOS -->
                   <VBox alignment="TOP_LEFT" spacing="8.0" VBox.vgrow="ALWAYS">
                      <children>
                         <Label
@@ -216,7 +279,6 @@
                      </children>
                   </VBox>
 
-                  <!-- SESSÃO BAIXO: LOCALIZAÇÕES -->
                   <VBox alignment="TOP_LEFT" spacing="8.0" VBox.vgrow="ALWAYS">
                      <children>
                         <Label
@@ -260,7 +322,6 @@
             style="-fx-background-color: #080D30; -fx-padding: 30 50 30 50;"
         >
          <children>
-            <!-- COLUNA 1: Toneladas descartadas -->
             <VBox
                     alignment="TOP_LEFT"
                     prefWidth="300.0"
@@ -288,7 +349,6 @@
                </children>
             </VBox>
 
-            <!-- COLUNA 2: Seção de CONTATO -->
             <VBox
                     alignment="TOP_LEFT"
                     prefWidth="320.0"
@@ -321,7 +381,6 @@
                </children>
             </VBox>
 
-            <!-- COLUNA 3: Seção de HORÁRIO -->
             <VBox
                     alignment="TOP_LEFT"
                     prefWidth="280.0"

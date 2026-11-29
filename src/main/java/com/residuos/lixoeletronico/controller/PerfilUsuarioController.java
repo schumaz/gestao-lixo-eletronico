@@ -62,6 +62,7 @@ public class PerfilUsuarioController {
     @FXML private Label lblMensagemFiltro;
     @FXML private VBox containerHistorico;
     @FXML private Button btnSair;
+    @FXML private Button btnVoltarPaginaInicial;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -70,7 +71,7 @@ public class PerfilUsuarioController {
     private final UserSession userSession;
     private final ApplicationContext applicationContext;
     private Long usuarioIdAtual;
-    private static final Logger LOGGER  = LoggerFactory.getLogger(PerfilUsuarioController.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(PerfilUsuarioController.class);
 
     @Autowired
     public PerfilUsuarioController(
@@ -122,6 +123,32 @@ public class PerfilUsuarioController {
                 }
             }
         };
+    }
+
+    @FXML
+    public void handleVoltarPaginaInicial() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/PaginaInicial.fxml"));
+            if (applicationContext != null) {
+                loader.setControllerFactory(applicationContext::getBean);
+            }
+            Parent root = loader.load();
+
+            PaginaInicialController paginaInicialController = loader.getController();
+            if (userSession != null && userSession.getUsuarioLogado() != null) {
+                paginaInicialController.setUsuarioLogado(userSession.getUsuarioLogado());
+            }
+
+            Stage stage = (Stage) (btnVoltarPaginaInicial != null && btnVoltarPaginaInicial.getScene() != null
+                    ? btnVoltarPaginaInicial.getScene().getWindow()
+                    : lblNome.getScene().getWindow());
+
+            stage.setScene(new Scene(root, 1050, 700));
+            stage.setTitle("Lugares Perto de Você - Gestão de Lixo Eletrônico");
+            stage.centerOnScreen();
+        } catch (IOException e) {
+            LOGGER.error("Erro ao voltar para a página inicial", e);
+        }
     }
 
     @FXML
