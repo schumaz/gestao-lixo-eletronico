@@ -5,8 +5,10 @@ import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoResponse;
 import com.residuos.lixoeletronico.dto.avaliacao.ResumoAvaliacaoResponse;
 import com.residuos.lixoeletronico.model.Avaliacao;
 import com.residuos.lixoeletronico.model.Empresa;
+import com.residuos.lixoeletronico.model.Usuario;
 import com.residuos.lixoeletronico.repository.AvaliacaoRepository;
 import com.residuos.lixoeletronico.repository.EmpresaRepository;
+import com.residuos.lixoeletronico.repository.UsuarioRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,6 +34,9 @@ class AvaliacaoServiceTest {
     @Mock
     private EmpresaRepository empresaRepository;
 
+    @Mock
+    private UsuarioRepository usuarioRepository;
+
     @InjectMocks
     private AvaliacaoService service;
 
@@ -39,13 +44,16 @@ class AvaliacaoServiceTest {
     @DisplayName("Deve registrar avaliação com sucesso para empresa existente")
     void deveRegistrarAvaliacaoComSucesso() {
         Empresa empresa = new Empresa(1L, "CODEL Reciclagem", "codel123", "contato@codel.com");
+        Usuario usuario = usuario(7L, "Mariana Oliveira");
         AvaliacaoCreateRequest request = new AvaliacaoCreateRequest(
-                "Mariana Oliveira",
+                usuario.getId(),
                 5,
                 "Excelente organização e atendimento."
         );
 
         when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa));
+        when(usuarioRepository.findById(7L)).thenReturn(Optional.of(usuario));
+        when(avaliacaoRepository.findByEmpresaIdAndUsuarioId(1L, 7L)).thenReturn(Optional.empty());
         when(avaliacaoRepository.save(any(Avaliacao.class))).thenAnswer(invocation -> {
             Avaliacao a = invocation.getArgument(0);
             a.setId(50L);
@@ -61,15 +69,19 @@ class AvaliacaoServiceTest {
         assertEquals(5, response.nota());
         assertEquals("Excelente organização e atendimento.", response.comentario());
         verify(avaliacaoRepository, times(1)).save(any(Avaliacao.class));
+        verify(avaliacaoRepository).findByEmpresaIdAndUsuarioId(1L, 7L);
     }
 
     @Test
     @DisplayName("Deve registrar avaliação com nota mínima (1) e comentário nulo")
     void deveRegistrarAvaliacaoComNotaMinimaESemComentario() {
         Empresa empresa = new Empresa(1L, "CODEL Reciclagem", "codel123", "contato@codel.com");
-        AvaliacaoCreateRequest request = new AvaliacaoCreateRequest("Gianluca", 1, null);
+        Usuario usuario = usuario(8L, "Gianluca");
+        AvaliacaoCreateRequest request = new AvaliacaoCreateRequest(usuario.getId(), 1, null);
 
         when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa));
+        when(usuarioRepository.findById(8L)).thenReturn(Optional.of(usuario));
+        when(avaliacaoRepository.findByEmpresaIdAndUsuarioId(1L, 8L)).thenReturn(Optional.empty());
         when(avaliacaoRepository.save(any(Avaliacao.class))).thenAnswer(invocation -> {
             Avaliacao a = invocation.getArgument(0);
             a.setId(51L);
@@ -87,14 +99,52 @@ class AvaliacaoServiceTest {
     }
 
     @Test
+    @DisplayName("Deve sobrescrever a avaliação existente do usuário para a mesma empresa")
+    void deveSobrescreverAvaliacaoExistenteDoUsuario() {
+        Empresa empresa = new Empresa(1L, "CODEL Reciclagem", "codel123", "contato@codel.com");
+        Usuario usuario = usuario(9L, "Gianluca");
+        Avaliacao existente = new Avaliacao(empresa, usuario, 2, "Antiga avaliação");
+        existente.setId(64L);
+        AvaliacaoCreateRequest request = new AvaliacaoCreateRequest(9L, 5, "  Nova avaliação  ");
+
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa));
+        when(usuarioRepository.findById(9L)).thenReturn(Optional.of(usuario));
+        when(avaliacaoRepository.findByEmpresaIdAndUsuarioId(1L, 9L)).thenReturn(Optional.of(existente));
+        when(avaliacaoRepository.save(existente)).thenReturn(existente);
+
+        AvaliacaoResponse response = service.registrarAvaliacao(1L, request);
+
+        assertEquals(64L, response.id());
+        assertEquals(5, response.nota());
+        assertEquals("Nova avaliação", response.comentario());
+        verify(avaliacaoRepository).save(existente);
+    }
+
+    @Test
     @DisplayName("Deve lançar 404 Not Found ao tentar avaliar empresa inexistente")
     void deveLancarNotFoundAoAvaliarEmpresaInexistente() {
-        AvaliacaoCreateRequest request = new AvaliacaoCreateRequest("Mariana", 5, "Ótimo");
+        AvaliacaoCreateRequest request = new AvaliacaoCreateRequest(1L, 5, "Ótimo");
         when(empresaRepository.findById(999L)).thenReturn(Optional.empty());
 
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class,
                 () -> service.registrarAvaliacao(999L, request)
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        verify(avaliacaoRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Deve lançar 404 Not Found para usuário inexistente")
+    void deveLancarNotFoundAoAvaliarComUsuarioInexistente() {
+        Empresa empresa = new Empresa(1L, "CODEL Reciclagem", "codel123", "contato@codel.com");
+        when(empresaRepository.findById(1L)).thenReturn(Optional.of(empresa));
+        when(usuarioRepository.findById(999L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> service.registrarAvaliacao(1L, new AvaliacaoCreateRequest(999L, 5, "Ótimo"))
         );
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
@@ -173,5 +223,12 @@ class AvaliacaoServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
         verify(avaliacaoRepository, never()).countByEmpresaId(any());
         verify(avaliacaoRepository, never()).findByEmpresaIdOrderByCriadoEmDescIdDesc(any());
+    }
+
+    private static Usuario usuario(Long id, String nome) {
+        Usuario usuario = new Usuario();
+        usuario.setId(id);
+        usuario.setNome(nome);
+        return usuario;
     }
 }

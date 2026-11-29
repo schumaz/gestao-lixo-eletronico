@@ -5,6 +5,7 @@ import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoMapper;
 import com.residuos.lixoeletronico.dto.avaliacao.AvaliacaoResponse;
 import com.residuos.lixoeletronico.model.Avaliacao;
 import com.residuos.lixoeletronico.model.Empresa;
+import com.residuos.lixoeletronico.model.Usuario;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -16,13 +17,14 @@ class AvaliacaoMapperTest {
     @DisplayName("Deve converter AvaliacaoCreateRequest para entidade Avaliacao fazendo trim nos textos")
     void deveConverterCreateRequestParaEntidade() {
         Empresa empresa = new Empresa(1L, "CODEL Reciclagem", "codel123", "contato@codel.com");
+        Usuario usuario = usuario("Ana Paula");
         AvaliacaoCreateRequest request = new AvaliacaoCreateRequest(
-                "  Ana Paula  ",
+                1L,
                 5,
                 "  Local super organizado!  "
         );
 
-        Avaliacao avaliacao = AvaliacaoMapper.toEntity(request, empresa);
+        Avaliacao avaliacao = AvaliacaoMapper.toEntity(request, empresa, usuario);
 
         assertNotNull(avaliacao);
         assertEquals(empresa, avaliacao.getEmpresa());
@@ -35,9 +37,10 @@ class AvaliacaoMapperTest {
     @DisplayName("Deve converter comentário em branco para null no mapper")
     void deveConverterComentarioEmBrancoParaNull() {
         Empresa empresa = new Empresa(1L, "CODEL Reciclagem", "codel123", "contato@codel.com");
-        AvaliacaoCreateRequest request = new AvaliacaoCreateRequest("Carlos", 4, "   ");
+        Usuario usuario = usuario("Carlos");
+        AvaliacaoCreateRequest request = new AvaliacaoCreateRequest(1L, 4, "   ");
 
-        Avaliacao avaliacao = AvaliacaoMapper.toEntity(request, empresa);
+        Avaliacao avaliacao = AvaliacaoMapper.toEntity(request, empresa, usuario);
 
         assertNotNull(avaliacao);
         assertNull(avaliacao.getComentario());
@@ -73,7 +76,13 @@ class AvaliacaoMapperTest {
     @Test
     @DisplayName("Deve tratar argumentos nulos com segurança")
     void deveTratarNulosComSeguranca() {
-        assertNull(AvaliacaoMapper.toEntity(null, new Empresa()));
+        assertNull(AvaliacaoMapper.toEntity(null, new Empresa(), new Usuario()));
         assertNull(AvaliacaoMapper.toResponse(null));
+    }
+
+    private static Usuario usuario(String nome) {
+        Usuario usuario = new Usuario();
+        usuario.setNome(nome);
+        return usuario;
     }
 }

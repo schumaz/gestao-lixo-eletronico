@@ -51,7 +51,7 @@ class AvaliacaoControllerTest {
     void deveRegistrarAvaliacaoComSucesso() throws Exception {
         String payload = """
                 {
-                  "nomeUsuario": "Mariana Oliveira",
+                  "usuarioId": 10,
                   "nota": 5,
                   "comentario": "Ponto de coleta muito organizado"
                 }
@@ -79,7 +79,7 @@ class AvaliacaoControllerTest {
     void deveRejeitarAvaliacaoInvalida() throws Exception {
         String payloadInvalido = """
                 {
-                  "nomeUsuario": "",
+                  "usuarioId": null,
                   "nota": 6,
                   "comentario": "Nota fora do limite"
                 }

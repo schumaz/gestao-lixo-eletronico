@@ -358,17 +358,13 @@ public class PerfilEmpresaController implements Initializable {
             return;
         }
 
-        String nomeUsuario = (usuario.nome() != null && !usuario.nome().isBlank())
-                ? usuario.nome().trim()
-                : usuario.email();
-
         String comentarioBruto = txtComentarioAvaliacao != null && txtComentarioAvaliacao.getText() != null
                 ? txtComentarioAvaliacao.getText().trim()
                 : "";
         String comentario = comentarioBruto.isEmpty() ? null : comentarioBruto;
 
         AvaliacaoCreateRequest request = new AvaliacaoCreateRequest(
-                nomeUsuario,
+                usuario.id(),
                 notaSelecionada,
                 comentario
         );
@@ -379,7 +375,7 @@ public class PerfilEmpresaController implements Initializable {
                 txtComentarioAvaliacao.clear();
             }
             atualizarEstrelasFormulario(0);
-            exibirStatusAvaliacao("Avaliação registrada com sucesso!", false);
+            exibirStatusAvaliacao("Avaliação salva com sucesso!", false);
             carregarAvaliacoesEmpresa(empresaAtual.id());
         } catch (ResponseStatusException ex) {
             String motivo = ex.getReason() != null ? ex.getReason() : "Não foi possível registrar a avaliação.";

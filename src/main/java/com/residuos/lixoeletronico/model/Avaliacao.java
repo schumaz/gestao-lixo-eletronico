@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -19,7 +20,13 @@ import java.time.Instant;
 import java.util.Objects;
 
 @Entity
-@Table(name = "tb_avaliacao")
+@Table(
+        name = "tb_avaliacao",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_avaliacao_empresa_usuario",
+                columnNames = {"empresa_id", "usuario_id"}
+        )
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -32,6 +39,10 @@ public class Avaliacao {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "empresa_id", nullable = false)
     private Empresa empresa;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
 
     @Column(name = "nome_usuario", nullable = false, length = 150)
     private String nomeUsuario;
@@ -51,13 +62,30 @@ public class Avaliacao {
     private Instant atualizadoEm;
 
     public Avaliacao(Empresa empresa, String nomeUsuario, Integer nota, String comentario) {
-        if (nota == null || nota < 1 || nota > 5) {
-            throw new IllegalArgumentException("A nota deve estar entre 1 e 5.");
-        }
+        validarNota(nota);
         this.empresa = empresa;
         this.nomeUsuario = nomeUsuario;
         this.nota = nota;
         this.comentario = comentario;
+    }
+
+    public Avaliacao(Empresa empresa, Usuario usuario, Integer nota, String comentario) {
+        atualizar(usuario, nota, comentario);
+        this.empresa = empresa;
+    }
+
+    public void atualizar(Usuario usuario, Integer nota, String comentario) {
+        validarNota(nota);
+        this.usuario = usuario;
+        this.nomeUsuario = usuario.getNome();
+        this.nota = nota;
+        this.comentario = comentario;
+    }
+
+    private static void validarNota(Integer nota) {
+        if (nota == null || nota < 1 || nota > 5) {
+            throw new IllegalArgumentException("A nota deve estar entre 1 e 5.");
+        }
     }
 
     @Override

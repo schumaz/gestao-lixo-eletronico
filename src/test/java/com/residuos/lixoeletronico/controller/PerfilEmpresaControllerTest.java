@@ -235,7 +235,7 @@ class PerfilEmpresaControllerTest {
             return loaded;
         });
 
-        verify(avaliacaoService).registrarAvaliacao(1L, new AvaliacaoCreateRequest("Gianluca", 4, "Ótima coleta"));
+        verify(avaliacaoService).registrarAvaliacao(1L, new AvaliacaoCreateRequest(10L, 4, "Ótima coleta"));
 
         executarNoJavaFx(() -> {
             Label lblNota = (Label) root.lookup("#lblNotaMedia");
