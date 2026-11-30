@@ -187,7 +187,6 @@
                 />
             </HBox>
 
-<<<<<<< Updated upstream
             <!-- Barra de filtros por categoria e período -->
             <VBox spacing="8" style="-fx-background-color: #f9fafb; -fx-padding: 10; -fx-background-radius: 8; -fx-border-color: #e5e7eb; -fx-border-radius: 8;">
                 <HBox alignment="CENTER_LEFT" spacing="8">
@@ -203,8 +202,6 @@
                 </HBox>
             </VBox>
 
-=======
->>>>>>> Stashed changes
             <!-- Lista dinâmica do Histórico -->
             <VBox fx:id="containerHistorico" spacing="12" />
         </VBox>

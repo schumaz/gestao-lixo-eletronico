@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox
+    prefHeight="740.0"
+    prefWidth="1050.0"
+    spacing="18.0"
+    style="-fx-background-color: #F8FAFC;"
+    xmlns="http://javafx.com/javafx/21"
+    xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="com.residuos.lixoeletronico.controller.BalancoMassaJavaFxController"
+>
+   <children>
+      <!-- HEADER -->
+      <HBox
+          alignment="CENTER_LEFT"
+          prefHeight="68.0"
+          spacing="12.0"
+          style="-fx-background-color: #FFFFFF; -fx-border-color: #EAEAEA; -fx-border-width: 0 0 1 0; -fx-padding: 12 40 12 40;"
+      >
+         <children>
+            <VBox spacing="2.0">
+               <children>
+                  <Label
+                      style="-fx-text-fill: #2E7D32; -fx-font-size: 11px; -fx-font-weight: bold;"
+                      text="AUDITORIA E CONTROLE DE SUCATAS"
+                  />
+                  <Label
+                      fx:id="lblNomeEmpresaHeader"
+                      style="-fx-text-fill: #0B1B4F; -fx-font-size: 22px; -fx-font-weight: bold;"
+                      text="Balanço de Massa"
+                  />
+               </children>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button
+                fx:id="btnExportarPdf"
+                mnemonicParsing="false"
+                onAction="#handleExportarPdf"
+                style="-fx-background-color: #2E7D32; -fx-text-fill: #FFFFFF; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-weight: bold; -fx-padding: 8 16;"
+                text="Exportar PDF"
+            />
+            <Button
+                fx:id="btnVoltarPerfil"
+                mnemonicParsing="false"
+                onAction="#handleVoltarPerfil"
+                style="-fx-background-color: #617987; -fx-text-fill: #FFFFFF; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-weight: bold; -fx-padding: 8 16;"
+                text="← Voltar ao Perfil"
+            />
+         </children>
+      </HBox>
+
+      <!-- CONTEÚDO -->
+      <VBox spacing="16.0" style="-fx-padding: 6 40 24 40;" VBox.vgrow="ALWAYS">
+         <children>
+            <!-- BARRA DE FILTROS -->
+            <HBox
+                alignment="CENTER_LEFT"
+                spacing="12.0"
+                style="-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12 16;"
+            >
+               <children>
+                  <Label style="-fx-font-weight: bold; -fx-text-fill: #0B1B4F;" text="Período:" />
+                  <DatePicker fx:id="dpDataInicio" prefWidth="140.0" promptText="Data inicial" />
+                  <Label style="-fx-text-fill: #64748B;" text="até" />
+                  <DatePicker fx:id="dpDataFim" prefWidth="140.0" promptText="Data final" />
+                  <Button
+                      mnemonicParsing="false"
+                      onAction="#handleFiltrar"
+                      style="-fx-background-color: #0B1B4F; -fx-text-fill: #FFFFFF; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-weight: bold; -fx-padding: 7 16;"
+                      text="Aplicar Filtro"
+                  />
+                  <Button
+                      mnemonicParsing="false"
+                      onAction="#handleLimparFiltro"
+                      style="-fx-background-color: #E2E8F0; -fx-text-fill: #334155; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-weight: bold; -fx-padding: 7 14;"
+                      text="Limpar"
+                  />
+                  <Region HBox.hgrow="ALWAYS" />
+                  <Label
+                      fx:id="lblStatusMensagem"
+                      managed="false"
+                      style="-fx-font-size: 12px; -fx-font-weight: bold;"
+                      visible="false"
+                  />
+               </children>
+            </HBox>
+
+            <!-- CARDS DE INDICADORES (KPIs) -->
+            <HBox spacing="10.0">
+               <children>
+                  <VBox spacing="4.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label style="-fx-text-fill: #64748B; -fx-font-size: 10px; -fx-font-weight: bold;" text="ENTRADAS TOTAIS" />
+                        <Label fx:id="lblTotalEntradas" style="-fx-text-fill: #0B1B4F; -fx-font-size: 18px; -fx-font-weight: bold;" text="0.00 kg" />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="4.0" style="-fx-background-color: #F0FDF4; -fx-border-color: #BBF7D0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label style="-fx-text-fill: #166534; -fx-font-size: 10px; -fx-font-weight: bold;" text="SAÍDAS (DESTINADO)" />
+                        <Label fx:id="lblTotalSaidas" style="-fx-text-fill: #15803D; -fx-font-size: 18px; -fx-font-weight: bold;" text="0.00 kg" />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="4.0" style="-fx-background-color: #EFF6FF; -fx-border-color: #BFDBFE; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label style="-fx-text-fill: #1E40AF; -fx-font-size: 10px; -fx-font-weight: bold;" text="INVENTÁRIO ATUAL" />
+                        <Label fx:id="lblTotalInventario" style="-fx-text-fill: #1D4ED8; -fx-font-size: 18px; -fx-font-weight: bold;" text="0.00 kg" />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="4.0" style="-fx-background-color: #FEF2F2; -fx-border-color: #FECACA; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label style="-fx-text-fill: #991B1B; -fx-font-size: 10px; -fx-font-weight: bold;" text="PERDAS / REJEITOS" />
+                        <Label fx:id="lblTotalPerdas" style="-fx-text-fill: #DC2626; -fx-font-size: 18px; -fx-font-weight: bold;" text="0.00 kg" />
+                     </children>
+                  </VBox>
+
+                  <VBox spacing="4.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 12;" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label style="-fx-text-fill: #64748B; -fx-font-size: 10px; -fx-font-weight: bold;" text="APROVEITAMENTO" />
+                        <Label fx:id="lblTaxaAproveitamento" style="-fx-text-fill: #0B1B4F; -fx-font-size: 18px; -fx-font-weight: bold;" text="0.00%" />
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+
+            <!-- TABELA DE INVENTÁRIO POR CATEGORIA -->
+            <VBox spacing="10.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 16;" VBox.vgrow="ALWAYS">
+               <children>
+                  <HBox alignment="CENTER_LEFT">
+                     <children>
+                        <Label style="-fx-text-fill: #0B1B4F; -fx-font-size: 15px; -fx-font-weight: bold;" text="Inventário de Sucatas por Categoria de Material" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblAuditoriaStatus" style="-fx-text-fill: #15803D; -fx-font-size: 12px; -fx-font-weight: bold;" text="Equação fechada: Diferença 0.00 kg" />
+                     </children>
+                  </HBox>
+
+                  <TableView fx:id="tblInventario" VBox.vgrow="ALWAYS">
+                     <columns>
+                        <TableColumn fx:id="colCategoria" prefWidth="210.0" text="Categoria de Material" />
+                        <TableColumn fx:id="colEntradas" prefWidth="125.0" text="Entradas (kg)" />
+                        <TableColumn fx:id="colEstoque" prefWidth="125.0" text="Em Estoque (kg)" />
+                        <TableColumn fx:id="colProcessamento" prefWidth="145.0" text="Em Processamento (kg)" />
+                        <TableColumn fx:id="colInventarioAtual" prefWidth="135.0" text="Saldo Atual (kg)" />
+                        <TableColumn fx:id="colDestinado" prefWidth="125.0" text="Destinado (kg)" />
+                        <TableColumn fx:id="colPerdas" prefWidth="105.0" text="Perdas (kg)" />
+                     </columns>
+                  </TableView>
+               </children>
+            </VBox>
+         </children>
+      </VBox>
+   </children>
+</VBox>

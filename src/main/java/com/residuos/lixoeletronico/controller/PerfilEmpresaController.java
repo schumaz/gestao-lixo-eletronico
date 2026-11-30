@@ -126,6 +126,9 @@ public class PerfilEmpresaController implements Initializable {
     private Button btnEstrela5;
 
     @FXML
+    private Button btnBalancoMassa;
+
+    @FXML
     private TextArea txtComentarioAvaliacao;
 
     @FXML
@@ -186,6 +189,12 @@ public class PerfilEmpresaController implements Initializable {
         if (boxFormularioAvaliacao != null) {
             boxFormularioAvaliacao.setVisible(usuarioConectado);
             boxFormularioAvaliacao.setManaged(usuarioConectado);
+        }
+
+        if (btnBalancoMassa != null) {
+            boolean empresaConectada = !usuarioConectado && userSession != null && userSession.getEmpresaLogada() != null;
+            btnBalancoMassa.setVisible(empresaConectada);
+            btnBalancoMassa.setManaged(empresaConectada);
         }
     }
 
@@ -571,6 +580,22 @@ public class PerfilEmpresaController implements Initializable {
                     ? "Registro de Entrega de Resíduos - Gestão de Lixo Eletrônico"
                     : "Registro de Recepção de Resíduos - Gestão de Lixo Eletrônico"
             );
+            stage.centerOnScreen();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    public void handleAbrirBalancoMassa() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/BalancoMassa.fxml"));
+            loader.setControllerFactory(applicationContext::getBean);
+            Parent root = loader.load();
+
+            Stage stage = (Stage) lblNomeEmpresa.getScene().getWindow();
+            stage.setScene(new Scene(root, 1050, 740));
+            stage.setTitle("Balanço de Massa e Inventário - Gestão de Lixo Eletrônico");
             stage.centerOnScreen();
         } catch (IOException e) {
             e.printStackTrace();

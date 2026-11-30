@@ -39,6 +39,13 @@
                     text="Registrar Recepção"
                 />
             <Button
+                     fx:id="btnBalancoMassa"
+                     mnemonicParsing="false"
+                     onAction="#handleAbrirBalancoMassa"
+                     style="-fx-background-color: #0B1B4F; -fx-text-fill: #FFFFFF; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-weight: bold; -fx-padding: 8 16 8 16;"
+                     text="Balanço de Massa"
+                  />
+            <Button
                     fx:id="btnSairOuVoltar"
                     mnemonicParsing="false"
                     onAction="#handleSairOuVoltar"
@@ -64,7 +71,6 @@
                     HBox.hgrow="ALWAYS"
                 >
                <children>
-<<<<<<< Updated upstream
                   <ImageView
                             fx:id="imgDestaqueEsquerda"
                             fitHeight="1.0"
@@ -76,9 +82,6 @@
                         />
 
                   <!-- ÁREA DE NOTA DO CENTRO DE COLETA (NO TOPO) -->
-=======
-                  <!-- ÁREA DE NOTA DO CENTRO DE COLETA -->
->>>>>>> Stashed changes
                   <VBox
                             fx:id="boxAvaliacaoCentro"
                             minHeight="210.0"
