@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
+import com.residuos.lixoeletronico.config.UserSession;
 import com.residuos.lixoeletronico.dto.empresa.BuscaEmpresasResponse;
 import com.residuos.lixoeletronico.dto.empresa.EmpresaProximaResponse;
 import com.residuos.lixoeletronico.dto.usuario.UsuarioResponse;
@@ -61,13 +62,23 @@ public class PaginaInicialController {
 
     private final EmpresaService empresaService;
     private final ApplicationContext springContext;
+    private final UserSession userSession;
 
     private UsuarioResponse usuarioLogado;
 
-    @Autowired
     public PaginaInicialController(EmpresaService empresaService, ApplicationContext springContext) {
+        this(empresaService, springContext, null);
+    }
+
+    @Autowired
+    public PaginaInicialController(
+            EmpresaService empresaService,
+            ApplicationContext springContext,
+            UserSession userSession
+    ) {
         this.empresaService = empresaService;
         this.springContext = springContext;
+        this.userSession = userSession;
     }
 
     @FXML
@@ -110,6 +121,29 @@ public class PaginaInicialController {
             stage.centerOnScreen();
         } catch (IOException e) {
             exibirErro("Não foi possível abrir o perfil do usuário.", e.getMessage());
+        }
+    }
+
+    @FXML
+    void handleLogout(ActionEvent event) {
+        if (userSession != null) {
+            userSession.logout();
+        }
+        usuarioLogado = null;
+
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/login.fxml"));
+            if (springContext != null) {
+                loader.setControllerFactory(springContext::getBean);
+            }
+            Parent root = loader.load();
+
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.setScene(new Scene(root, 800, 600));
+            stage.setTitle("Login - Gestão de Lixo Eletrônico");
+            stage.centerOnScreen();
+        } catch (IOException e) {
+            exibirErro("Não foi possível encerrar a sessão.", e.getMessage());
         }
     }
 

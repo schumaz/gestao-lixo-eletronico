@@ -12,13 +12,13 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefHeight="780.0" prefWidth="1060.0" style="-fx-background-color: #FFFFFF;"
+<VBox prefHeight="780.0" prefWidth="1160.0" style="-fx-background-color: #FFFFFF;"
       xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.residuos.lixoeletronico.controller.RegistroRecepcaoController">
    <children>
       <!-- HEADER -->
       <HBox alignment="CENTER_LEFT" prefHeight="70.0" spacing="12.0"
-            style="-fx-border-color: #EAEAEA; -fx-border-width: 0 0 1 0; -fx-padding: 10 50 10 50;">
+            style="-fx-border-color: #EAEAEA; -fx-border-width: 0 0 1 0; -fx-padding: 10 36 10 36;">
          <children>
             <VBox alignment="CENTER_LEFT" spacing="2.0">
                <children>
@@ -32,19 +32,19 @@
             </VBox>
             <Region HBox.hgrow="ALWAYS" />
             <ProgressIndicator fx:id="piCarregando" managed="false" prefHeight="24.0" prefWidth="24.0" visible="false" />
-            <Button fx:id="btnVoltarPerfil" mnemonicParsing="false" onAction="#handleVoltarPerfil"
+            <Button fx:id="btnVoltarPerfil" minWidth="-Infinity" mnemonicParsing="false" onAction="#handleVoltarPerfil"
                     style="-fx-background-color: #617987; -fx-text-fill: #FFFFFF; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-weight: bold; -fx-padding: 8 16 8 16;"
                     text="Voltar ao Perfil" />
          </children>
       </HBox>
 
       <!-- CONTEÚDO PRINCIPAL: FORMULÁRIO À ESQUERDA + INVENTÁRIO/BALANÇO À DIREITA -->
-      <HBox alignment="TOP_LEFT" spacing="30.0" style="-fx-padding: 22 50 22 50;" VBox.vgrow="ALWAYS">
+      <HBox alignment="TOP_LEFT" spacing="24.0" style="-fx-padding: 20 36 20 36;" VBox.vgrow="ALWAYS">
          <children>
             <!-- FORMULÁRIO DE RECEPÇÃO -->
-            <VBox prefWidth="440.0" spacing="11.0"
+            <VBox prefWidth="420.0" spacing="11.0"
                   style="-fx-background-color: #F9FAFB; -fx-border-color: #E0E4E8; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 18;"
-                  HBox.hgrow="ALWAYS">
+                  HBox.hgrow="SOMETIMES">
                <children>
                   <Label style="-fx-text-fill: #2E7D32; -fx-font-weight: bold; -fx-font-size: 11px;"
                          text="ENTRADA DE LOTE" />
@@ -162,7 +162,7 @@
             </VBox>
 
             <!-- PAINEL DE INVENTÁRIO E BALANÇO DE MASSA -->
-            <VBox prefWidth="490.0" spacing="12.0" HBox.hgrow="ALWAYS">
+            <VBox prefWidth="610.0" spacing="12.0" HBox.hgrow="ALWAYS">
                <children>
                   <HBox spacing="14.0">
                      <children>
@@ -197,7 +197,7 @@
                         <Label style="-fx-text-fill: #0B1B4F; -fx-font-size: 16px; -fx-font-weight: bold;"
                                text="Inventário de Lotes" />
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnAtualizarEstoque" mnemonicParsing="false" onAction="#handleAtualizarEstoque"
+                        <Button fx:id="btnAtualizarEstoque" minWidth="-Infinity" mnemonicParsing="false" onAction="#handleAtualizarEstoque"
                                 style="-fx-background-color: #ECEFF1; -fx-text-fill: #0B1B4F; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 6 12 6 12;"
                                 text="Atualizar" />
                      </children>
@@ -210,12 +210,12 @@
                                   promptText="Todos os status" />
                         <ComboBox fx:id="cbFiltroCategoria" maxWidth="1.7976931348623157E308"
                                   promptText="Todas as categorias" HBox.hgrow="ALWAYS" />
-                        <ComboBox fx:id="cbFiltroUrgencia" prefWidth="135.0"
+                        <ComboBox fx:id="cbFiltroUrgencia" prefWidth="130.0"
                                   promptText="Todas as urgências" />
-                        <Button fx:id="btnFiltrarEstoque" mnemonicParsing="false" onAction="#handleFiltrarEstoque"
+                        <Button fx:id="btnFiltrarEstoque" minWidth="-Infinity" mnemonicParsing="false" onAction="#handleFiltrarEstoque"
                                 style="-fx-background-color: #0B1B4F; -fx-text-fill: #FFFFFF; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 7 12 7 12;"
                                 text="Filtrar" />
-                        <Button fx:id="btnLimparFiltros" mnemonicParsing="false" onAction="#handleLimparFiltros"
+                        <Button fx:id="btnLimparFiltros" minWidth="-Infinity" mnemonicParsing="false" onAction="#handleLimparFiltros"
                                 style="-fx-background-color: #ECEFF1; -fx-text-fill: #37474F; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 7 10 7 10;"
                                 text="Limpar" />
                      </children>
@@ -225,10 +225,10 @@
                      <columns>
                         <TableColumn fx:id="colData" prefWidth="82.0" text="Data" />
                         <TableColumn fx:id="colMaterial" prefWidth="112.0" text="Material" />
-                        <TableColumn fx:id="colTipo" prefWidth="128.0" text="Resíduo" />
+                        <TableColumn fx:id="colTipo" prefWidth="135.0" text="Resíduo" />
                         <TableColumn fx:id="colPeso" prefWidth="68.0" text="Peso (kg)" />
                         <TableColumn fx:id="colUrgencia" prefWidth="72.0" text="Urgência" />
-                        <TableColumn fx:id="colStatus" prefWidth="116.0" text="Status" />
+                        <TableColumn fx:id="colStatus" prefWidth="125.0" text="Status" />
                      </columns>
                      <placeholder>
                         <Label style="-fx-text-fill: #78909C;" text="Nenhum lote encontrado para os filtros selecionados." />
@@ -243,7 +243,7 @@
                                style="-fx-text-fill: #37474F; -fx-font-size: 12px; -fx-font-weight: bold;"
                                text="Selecione um lote na tabela para atualizar o status." wrapText="true"
                                HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnAvancarStatus" disable="true" mnemonicParsing="false"
+                        <Button fx:id="btnAvancarStatus" disable="true" minWidth="-Infinity" mnemonicParsing="false"
                                 onAction="#handleAvancarStatus"
                                 style="-fx-background-color: #1565C0; -fx-text-fill: #FFFFFF; -fx-background-radius: 6; -fx-cursor: hand; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 7 14 7 14;"
                                 text="Avançar Status" />

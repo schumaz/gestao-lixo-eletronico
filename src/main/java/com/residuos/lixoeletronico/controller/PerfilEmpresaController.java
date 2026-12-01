@@ -177,9 +177,12 @@ public class PerfilEmpresaController implements Initializable {
 
     private void configurarModoSessao() {
         boolean usuarioConectado = userSession != null && userSession.getUsuarioLogado() != null;
+        boolean empresaConectada = !usuarioConectado && userSession != null && userSession.getEmpresaLogada() != null;
 
         if (btnRegistrarRecepcao != null) {
-            btnRegistrarRecepcao.setText(usuarioConectado ? "Registrar Entrega" : "Registrar Recepção");
+            btnRegistrarRecepcao.setText("Registrar Recepção");
+            btnRegistrarRecepcao.setVisible(empresaConectada);
+            btnRegistrarRecepcao.setManaged(empresaConectada);
         }
 
         if (btnSairOuVoltar != null) {
@@ -192,7 +195,6 @@ public class PerfilEmpresaController implements Initializable {
         }
 
         if (btnBalancoMassa != null) {
-            boolean empresaConectada = !usuarioConectado && userSession != null && userSession.getEmpresaLogada() != null;
             btnBalancoMassa.setVisible(empresaConectada);
             btnBalancoMassa.setManaged(empresaConectada);
         }

@@ -55,33 +55,47 @@
 
             <Region HBox.hgrow="ALWAYS" />
 
-            <Button mnemonicParsing="false" onAction="#handleAbrirPerfilUsuario"
-                    style="-fx-background-color: #e8f0f5; -fx-border-color: #617987; -fx-border-width: 2; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 6 14 6 10;">
-               <cursor>
-                  <Cursor fx:constant="HAND" />
-               </cursor>
-               <graphic>
-                  <HBox alignment="CENTER_LEFT" spacing="10.0">
-                     <children>
-                        <StackPane>
+            <HBox alignment="CENTER_LEFT" spacing="10.0">
+               <children>
+                  <Button fx:id="btnPerfilUsuario" mnemonicParsing="false" onAction="#handleAbrirPerfilUsuario"
+                          style="-fx-background-color: #e8f0f5; -fx-border-color: #617987; -fx-border-width: 2; -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 6 14 6 10;">
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                     <graphic>
+                        <HBox alignment="CENTER_LEFT" spacing="10.0">
                            <children>
-                              <Circle fill="#617987" radius="16.0" />
-                              <Label fx:id="lblIniciaisUsuario" text="U" textFill="WHITE">
+                              <StackPane>
+                                 <children>
+                                    <Circle fill="#617987" radius="16.0" />
+                                    <Label fx:id="lblIniciaisUsuario" text="U" textFill="WHITE">
+                                       <font>
+                                          <Font name="Verdana Bold" size="13.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </StackPane>
+                              <Label fx:id="lblNomeUsuario" text="Nome do Usuário" textFill="#1e293b">
                                  <font>
-                                    <Font name="Verdana Bold" size="13.0" />
+                                    <Font name="Verdana Bold" size="12.0" />
                                  </font>
                               </Label>
                            </children>
-                        </StackPane>
-                        <Label fx:id="lblNomeUsuario" text="Nome do Usuário" textFill="#1e293b">
-                           <font>
-                              <Font name="Verdana Bold" size="12.0" />
-                           </font>
-                        </Label>
-                     </children>
-                  </HBox>
-               </graphic>
-            </Button>
+                        </HBox>
+                     </graphic>
+                  </Button>
+                  <Button fx:id="btnSair" minWidth="-Infinity" mnemonicParsing="false" onAction="#handleLogout"
+                          style="-fx-background-color: #dc2626; -fx-background-radius: 8; -fx-padding: 10 14 10 14;"
+                          text="Sair" textFill="WHITE">
+                     <font>
+                        <Font name="Verdana Bold" size="12.0" />
+                     </font>
+                     <cursor>
+                        <Cursor fx:constant="HAND" />
+                     </cursor>
+                  </Button>
+               </children>
+            </HBox>
          </children>
       </HBox>
    </top>

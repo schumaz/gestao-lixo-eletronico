@@ -258,7 +258,7 @@ class PerfilEmpresaControllerTest {
 
     @Test
     @DisplayName(
-        "Deve exibir 'Registrar Entrega', 'Voltar à Página Inicial', formulário visível e estrelas vazias para usuário conectado"
+        "Deve ocultar botões de gestão da empresa, exibir 'Voltar à Página Inicial', formulário visível e estrelas vazias para usuário conectado"
     )
     void deveConfigurarTelaParaUsuarioConectado() throws Exception {
         ApplicationContext appContext = mock(ApplicationContext.class);
@@ -287,6 +287,7 @@ class PerfilEmpresaControllerTest {
 
         executarNoJavaFx(() -> {
             Button btnAcao = (Button) root.lookup("#btnRegistrarRecepcao");
+            Button btnBalanco = (Button) root.lookup("#btnBalancoMassa");
             Button btnVoltar = (Button) root.lookup("#btnSairOuVoltar");
             VBox boxForm = (VBox) root.lookup("#boxFormularioAvaliacao");
             Button est1 = (Button) root.lookup("#btnEstrela1");
@@ -294,7 +295,10 @@ class PerfilEmpresaControllerTest {
             Label lblNome = (Label) root.lookup("#lblNomeEmpresa");
 
             assertEquals("CODEL Reciclagem", lblNome.getText());
-            assertEquals("Registrar Entrega", btnAcao.getText());
+            assertTrue(!btnAcao.isVisible());
+            assertTrue(!btnAcao.isManaged());
+            assertTrue(!btnBalanco.isVisible());
+            assertTrue(!btnBalanco.isManaged());
             assertEquals("Voltar à Página Inicial", btnVoltar.getText());
             assertTrue(boxForm.isVisible());
             assertTrue(boxForm.isManaged());

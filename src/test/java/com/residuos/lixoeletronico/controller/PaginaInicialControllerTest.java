@@ -20,12 +20,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationContext;
 
+import com.residuos.lixoeletronico.config.UserSession;
 import com.residuos.lixoeletronico.dto.empresa.BuscaEmpresasResponse;
 import com.residuos.lixoeletronico.dto.empresa.EmpresaProximaResponse;
 import com.residuos.lixoeletronico.dto.usuario.UsuarioResponse;
 import com.residuos.lixoeletronico.service.EmpresaService;
 
 import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
@@ -133,6 +137,46 @@ class PaginaInicialControllerTest {
 
         assertTrue(lblInfoOrdenacao.getText().contains("Seu endereço não está cadastrado"));
         assertEquals(1, containerEmpresas.getChildren().size());
+    }
+
+    @Test
+    @DisplayName("Deve carregar PaginaInicial.fxml com botão Sair e limpar UserSession no logout")
+    void deveCarregarBotaoSairELimparSessaoNoLogout() throws Exception {
+        UserSession userSession = new UserSession();
+        userSession.setUsuarioLogado(
+                new UsuarioResponse(7L, "Gianluca", "gian@ufu.br", "34999998888", null, null)
+        );
+        ApplicationContext ctx = mock(ApplicationContext.class);
+        when(empresaService.buscarEmpresasComStatus(any(), eq(""), isNull()))
+                .thenReturn(new BuscaEmpresasResponse(List.of(), false, null, 0L));
+
+        PaginaInicialController fxmlController = new PaginaInicialController(
+                empresaService,
+                ctx,
+                userSession
+        );
+
+        CountDownLatch latch = new CountDownLatch(1);
+        final Button[] btnSairRef = new Button[1];
+        Platform.runLater(() -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/PaginaInicial.fxml"));
+                loader.setControllerFactory(clazz -> fxmlController);
+                Parent root = loader.load();
+                btnSairRef[0] = (Button) root.lookup("#btnSair");
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            } finally {
+                latch.countDown();
+            }
+        });
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
+        assertEquals("Sair", btnSairRef[0].getText());
+
+        executarNaFxThread(() -> fxmlController.handleLogout(
+                new javafx.event.ActionEvent(btnSairRef[0], btnSairRef[0])
+        ));
+        assertTrue(userSession.getUsuarioLogado() == null);
     }
 
     private void executarNaFxThread(Runnable acao) throws Exception {
