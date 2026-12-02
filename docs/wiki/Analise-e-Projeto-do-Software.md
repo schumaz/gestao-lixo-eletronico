@@ -43,7 +43,7 @@ Todo o código Java fica sob o pacote base `com.residuos.lixoeletronico`, dividi
 
 ### Modelo de domínio
 
-[INSERIR GRAFICO AQUI (DIAGRAMA DE CLASSES)]
+![Modelo de Domínio](images/diagrama-de-classes.jpeg)
 
 No banco e no domínio, as quatro entidades centrais se relacionam assim:
 
