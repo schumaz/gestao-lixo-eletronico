@@ -27,7 +27,7 @@ Essa organização divide a aplicação em quatro camadas claras:
 
 ## Projeto de Componentes
 
-[INSERIR GRAFICO AQUI (DIAGRAMA DE COMPONENTES / PACOTES)]
+![Diagrama de Componentes e Pacotes](images/pacotes.png)
 
 Todo o código Java fica sob o pacote base `com.residuos.lixoeletronico`, dividido em sete pacotes principais:
 
