@@ -1,6 +1,6 @@
 # Gestão do Projeto
 
-Aqui está como o grupo organizou o trabalho com Scrum, quem fez o quê, os números das quatro sprints e o que mudou entre o planejamento inicial e a entrega final.
+Aqui está como o grupo organizou o trabalho com Scrum, a função de cada membro, os insights de cada sprint e as mudanças entre o planejamento inicial e a entrega final.
 
 ---
 
@@ -8,7 +8,7 @@ Aqui está como o grupo organizou o trabalho com Scrum, quem fez o quê, os núm
 
 Seguimos o **Scrum** adaptado ao calendário da disciplina de Processo de Desenvolvimento de Software (PDS). O backlog, as estimativas e os quadros das sprints ficaram no **Jira**, enquanto o código e o controle de versões ficaram no **GitHub**.
 
-Ao final de cada etapa prevista no cronograma, o grupo registrava o planejamento ou o resultado da sprint em vídeos curtos (de até 3 minutos) enviados pelo Microsoft Teams, mostrando o backlog, o Scrum Board, o status das histórias e o sistema rodando.
+Ao final de cada etapa prevista no cronograma, o grupo registrava o planejamento e o resultado da sprint em vídeos curtos (de até 3 minutos) enviados pelo Microsoft Teams, mostrando o backlog, o Scrum Board, o status das histórias e o sistema rodando.
 
 ---
 
@@ -30,8 +30,8 @@ As cerimônias aconteceram no ritmo do cronograma da disciplina, sem formalidade
 * **Kick-off e Workshop de Requisitos (26/10):** criação do projeto e da equipe no Jira e alinhamento inicial dos requisitos com a professora. Antes disso, até **16/10**, o grupo já havia entregue a definição da equipe e do tema.
 * **Sprint Planning:** feita no início de cada sprint via mensagens no grupo para escolher as histórias do ciclo, quebrar em tarefas e atribuir a pontuação em *story points*.
 * **Daily Scrum:** acompanhamentos rápidos por mensagens no grupo para alinhar o que estava em andamento e quem precisava de apoio para destravar alguma entrega.
-* **Sprint Review:** discutida por mensagem e presencialmente ao fim de cada sprint, acompanhada da gravação do sistema funcionando e da revisão do board no Jira.
-* **Sprint Retrospective:** também combinando conversas por mensagem e encontros presenciais para ajustar divisão de tarefas e ritmo de entrega para a sprint seguinte.
+* **Sprint Review:** discutida através de mensagens e encontros presenciais ao final de cada sprint, acompanhada da gravação do sistema funcionando e da revisão do board no Jira.
+* **Sprint Retrospective:** também combinando conversas por mensagem e presencialmente para ajustar divisão de tarefas e ritmo de entrega para a sprint seguinte.
 
 ---
 
@@ -87,7 +87,7 @@ Houve **um transbordo claro de história** entre sprints:
 * **`SCRUM-11`** (*registro de recepção dos lotes de resíduos pela empresa*, 8 pontos) foi planejada para a **Sprint 2**, apareceu como item incompleto no fechamento dela e seguiu para a **Sprint 3**, onde foi concluída.
 * **`SCRUM-13`** (*página de perfil do usuário*, 13 pontos) chegou a entrar e sair do escopo da Sprint 2 no próprio dia 03/11, sendo assumida de fato e entregue na **Sprint 3**.
 
-Esse atraso no início aconteceu porque o projeto levou tempo para ganhar corpo. Antes de acelerar nas histórias de negócio, o grupo precisou estabilizar a base técnica — fazer o JavaFX conversar com o Spring Boot, estruturar o banco no PostgreSQL e fechar as entidades centrais. Quando essa fundação parou de dar dor de cabeça, a vazão subiu rápido nas Sprints 3 e 4.
+Esse atraso no início aconteceu porque o projeto levou tempo para ganhar corpo. Antes de acelerar nas histórias de negócio, o grupo precisou estabilizar a base técnica — fazer o JavaFX conversar com o Spring Boot, estruturar o banco no PostgreSQL e fechar as entidades centrais. Quando essa fundação parou de ser um problema, a vazão aumentou nas Sprints 3 e 4.
 
 ---
 

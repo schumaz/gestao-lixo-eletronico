@@ -4,7 +4,7 @@
 
 Sistema desktop desenvolvido para a disciplina de **Processo de Desenvolvimento de Software (PDS)**, do curso de Bacharelado em Sistemas de Informação da Universidade Federal de Uberlândia (UFU).
 
-**Equipe:** Gianluca, João, Pietro e Schumacher.
+**Equipe:** Gianluca Justino Agostinho, João Victor Barbosa Marques, Pietro Alvez Zanotim e Schumacher Itagiba Gonçalves.
 
 ---
 
@@ -21,11 +21,11 @@ A aplicação roda em Java 17 com interface gráfica em JavaFX integrada a um ba
 
 ## Por que escolhemos esse tema
 
-Descartar eletrônicos do jeito certo ainda gera atrito na ponta. Pilhas, baterias, lâmpadas, cabos e placas têm materiais que contaminam solo e água se forem para o lixo comum, e quem quer descartar muitas vezes trava na pergunta básica: onde levar perto de casa e o que acontece com o material depois?
+Descartar eletrônicos do jeito certo ainda gera atrito na ponta. Pilhas, baterias, lâmpadas, cabos e placas têm materiais que contaminam solo e água se forem para o lixo comum, e quem tem consciência disso, muitas vezes, trava na pergunta básica: onde levar e o que acontece com o material depois?
 
 Do outro lado, quem recebe precisa prestar contas do volume movimentado. Sem registro por lote, fica difícil saber quanto entrou em estoque, quanto está sendo triado e quanto já recebeu destinação final.
 
-Escolhemos desenvolver este software para ajudar no descarte eficiente de lixo eletrônico sem afetar o meio ambiente de forma negativa. A ideia foi juntar os dois lados no mesmo fluxo: facilitar a busca e a transparência para quem entrega o resíduo, e organizar o controle de entrada e balanço de massa para o ponto de coleta.
+Este software foi desenvolvido para ajudar no descarte eficiente de lixo eletrônico sem afetar negativamente o meio ambiente. A ideia central é juntar os dois lados no mesmo fluxo: facilitar a busca e a transparência para quem entrega o resíduo, e organizar o controle de entrada e balanço de massa para o ponto de coleta.
 
 ---
 

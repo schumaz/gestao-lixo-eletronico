@@ -6,7 +6,7 @@ Esta página explica como o sistema foi estruturado por dentro, como os módulos
 
 ## Projeto Arquitetural
 
-[INSERIR GRAFICO AQUI (DIAGRAMA DE ARQUITETURA)]
+![Modelagem Arquitetural](images/modelagem-arquitetural-camadas.jpg)
 
 O sistema segue uma **arquitetura híbrida em camadas**, rodando a interface desktop JavaFX e o backend Spring Boot dentro do mesmo processo Java.
 
